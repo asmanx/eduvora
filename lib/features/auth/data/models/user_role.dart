@@ -12,4 +12,12 @@ enum UserRole {
   final String apiValue;
   final String label;
   final String description;
+
+  /// Membaca peran dari respons backend. Nilai tak dikenal = FormatException.
+  static UserRole fromApi(String value) {
+    for (final role in UserRole.values) {
+      if (role.apiValue == value) return role;
+    }
+    throw FormatException('Peran tidak dikenal: $value');
+  }
 }

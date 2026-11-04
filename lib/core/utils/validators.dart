@@ -17,11 +17,17 @@ class Validators {
     return null;
   }
 
+  /// Sama dengan aturan backend: 3-30 karakter, diawali huruf, hanya huruf,
+  /// angka, dan underscore, tidak diakhiri underscore.
   static String? username(String? v) {
     final r = required(v, field: 'Username');
     if (r != null) return r;
-    final ok = RegExp(r'^[a-zA-Z0-9_]{3,30}$').hasMatch(v!.trim());
-    return ok ? null : 'Gunakan 3-30 huruf, angka, atau underscore.';
+    final ok = RegExp(r'^[a-zA-Z][a-zA-Z0-9_]{1,28}[a-zA-Z0-9]$')
+        .hasMatch(v!.trim());
+    return ok
+        ? null
+        : 'Username 3-30 karakter, diawali huruf, hanya huruf, angka, dan '
+            'underscore, dan tidak diakhiri underscore.';
   }
 
   static String? password(String? v) {
