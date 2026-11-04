@@ -1,5 +1,9 @@
 enum UserRole {
-  student(apiValue: 'siswa', label: 'Siswa', description: 'Belajar dan berlatih'),
+  student(
+    apiValue: 'siswa',
+    label: 'Siswa',
+    description: 'Belajar dan berlatih',
+  ),
   teacher(apiValue: 'guru', label: 'Guru', description: 'Kelola kelas');
 
   const UserRole({

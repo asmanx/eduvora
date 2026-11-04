@@ -16,5 +16,4 @@ TextStyle body(
   double size, {
   Color color = AppColors.textPrimary,
   FontWeight weight = FontWeight.w500,
-}) =>
-    GoogleFonts.nunito(fontSize: size, fontWeight: weight, color: color);
+}) => GoogleFonts.nunito(fontSize: size, fontWeight: weight, color: color);

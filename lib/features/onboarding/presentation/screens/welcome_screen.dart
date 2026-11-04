@@ -54,9 +54,7 @@ class _NarrowLayout extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             decoration: const BoxDecoration(
               gradient: kBrandGradient,
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(36),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
             ),
             child: Stack(
               children: [
@@ -183,19 +181,18 @@ class _WelcomeContent extends StatelessWidget {
         Text(
           'Learn Beyond\nBoundaries.',
           textAlign: align,
-          style: heading(centered ? 34 : 42).copyWith(
-            height: 1.2,
-            letterSpacing: -0.5,
-          ),
+          style: heading(centered ? 34 : 42)
+              .copyWith(height: 1.2, letterSpacing: -0.5),
         ),
         const SizedBox(height: 14),
         Text(
           'Satu ruang untuk belajar, berkembang, '
           'dan mencapai potensi terbaikmu bersama Eduvora.',
           textAlign: align,
-          style: body(14.5, color: AppColors.textSecondary).copyWith(
-            height: 1.7,
-          ),
+          style: body(
+            14.5,
+            color: AppColors.textSecondary,
+          ).copyWith(height: 1.7),
         ),
         const SizedBox(height: 28),
         PrimaryButton(

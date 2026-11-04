@@ -1,0 +1,107 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/errors/api_exception.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../data/models/class_room.dart';
+import '../data/repositories/class_repository.dart';
+
+enum LoadStatus { idle, loading, loaded, error }
+
+/// Daftar kelas milik pengguna yang sedang login.
+/// Dimuat otomatis setelah login dan dibersihkan saat keluar.
+class ClassesController extends ChangeNotifier {
+  ClassesController({required this._repository, required this._auth}) {
+    _auth.addListener(_onAuthChanged);
+  }
+
+  final ClassRepository _repository;
+  final AuthController _auth;
+
+  List<ClassRoom> _classes = const [];
+  LoadStatus _status = LoadStatus.idle;
+  String? _error;
+
+  List<ClassRoom> get classes => _classes;
+  LoadStatus get status => _status;
+  String? get error => _error;
+
+  void _onAuthChanged() {
+    if (_auth.isAuthenticated) {
+      if (_status == LoadStatus.idle) load();
+    } else if (_status != LoadStatus.idle || _classes.isNotEmpty) {
+      _classes = const [];
+      _status = LoadStatus.idle;
+      _error = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> load() async {
+    final token = _auth.session?.token;
+    if (token == null || _status == LoadStatus.loading) return;
+
+    _status = LoadStatus.loading;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final result = await _repository.list(token);
+      if (_auth.session?.token != token) return;
+      _classes = result;
+      _status = LoadStatus.loaded;
+    } on ApiException catch (e) {
+      if (_auth.session?.token != token) return;
+      if (e.isInvalidToken) {
+        await _auth.signOut();
+        return;
+      }
+      _error = e.message;
+      _status = LoadStatus.error;
+    }
+    notifyListeners();
+  }
+
+  Future<ClassRoom> create({required String name, String? description}) async {
+    final created = await _guard(
+      (token) =>
+          _repository.create(token, name: name, description: description),
+    );
+    _classes = [created, ..._classes];
+    _status = LoadStatus.loaded;
+    notifyListeners();
+    return created;
+  }
+
+  Future<ClassRoom> join(String joinCode) async {
+    final joined = await _guard((token) => _repository.join(token, joinCode));
+    _classes = [joined, ..._classes.where((c) => c.id != joined.id)];
+    _status = LoadStatus.loaded;
+    notifyListeners();
+    return joined;
+  }
+
+  Future<ClassDetail> detail(String id) =>
+      _guard((token) => _repository.detail(token, id));
+
+  Future<T> _guard<T>(Future<T> Function(String token) run) async {
+    final token = _auth.session?.token;
+    if (token == null) {
+      throw const ApiException(
+        code: 'INVALID_TOKEN',
+        message: 'Sesi berakhir. Silakan masuk lagi.',
+      );
+    }
+    try {
+      return await run(token);
+    } on ApiException catch (e) {
+      if (e.isInvalidToken) await _auth.signOut();
+      rethrow;
+    }
+  }
+
+  @override
+  void dispose() {
+    _auth.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+}

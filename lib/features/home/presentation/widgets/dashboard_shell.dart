@@ -6,21 +6,6 @@ import '../../../../shared/widgets/brand_decor.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../auth/data/models/auth_session.dart';
 import '../../../auth/presentation/auth_scope.dart';
-import 'summary_card.dart';
-
-class DashboardItem {
-  const DashboardItem({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final Color color;
-}
 
 /// Kerangka dashboard bersama: header gradasi, kartu ringkasan, tombol keluar.
 /// Dashboard siswa dan guru hanya berbeda pada [tagline] dan [items].
@@ -29,7 +14,7 @@ class DashboardShell extends StatelessWidget {
     super.key,
     required this.session,
     required this.tagline,
-    required this.items,
+    required this.cards,
   });
 
   static const _maxWidth = 760.0;
@@ -37,7 +22,7 @@ class DashboardShell extends StatelessWidget {
 
   final AuthSession session;
   final String tagline;
-  final List<DashboardItem> items;
+  final List<Widget> cards;
 
   @override
   Widget build(BuildContext context) {
@@ -63,16 +48,8 @@ class DashboardShell extends StatelessWidget {
                             spacing: _gap,
                             runSpacing: _gap,
                             children: [
-                              for (final item in items)
-                                SizedBox(
-                                  width: cardWidth,
-                                  child: SummaryCard(
-                                    icon: item.icon,
-                                    title: item.title,
-                                    description: item.description,
-                                    color: item.color,
-                                  ),
-                                ),
+                              for (final card in cards)
+                                SizedBox(width: cardWidth, child: card),
                             ],
                           );
                         },

@@ -22,13 +22,12 @@ class AuthSession {
   factory AuthSession.fromUser(
     Map<String, dynamic> user, {
     required String token,
-  }) =>
-      AuthSession(
-        token: token,
-        username: user['username'] as String,
-        displayName: user['displayName'] as String,
-        role: UserRole.fromApi(user['role'] as String),
-      );
+  }) => AuthSession(
+    token: token,
+    username: user['username'] as String,
+    displayName: user['displayName'] as String,
+    role: UserRole.fromApi(user['role'] as String),
+  );
 
   final String token;
 

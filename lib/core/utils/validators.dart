@@ -27,7 +27,7 @@ class Validators {
     return ok
         ? null
         : 'Username 3-30 karakter, diawali huruf, hanya huruf, angka, dan '
-            'underscore, dan tidak diakhiri underscore.';
+              'underscore, dan tidak diakhiri underscore.';
   }
 
   static String? password(String? v) {

@@ -72,10 +72,7 @@ class _NarrowLayout extends StatelessWidget {
 
     final card = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480),
-      child: AppCard(
-        padding: const EdgeInsets.all(22),
-        child: child,
-      ),
+      child: AppCard(padding: const EdgeInsets.all(22), child: child),
     );
 
     return CustomScrollView(
@@ -86,9 +83,7 @@ class _NarrowLayout extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             decoration: const BoxDecoration(
               gradient: kBrandGradient,
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(36),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
             ),
             child: Stack(
               children: [
@@ -122,10 +117,7 @@ class _NarrowLayout extends StatelessWidget {
                         children: [
                           const LogoPill(),
                           const SizedBox(height: 24),
-                          Text(
-                            title,
-                            style: heading(28, color: Colors.white),
-                          ),
+                          Text(title, style: heading(28, color: Colors.white)),
                           const SizedBox(height: 8),
                           Text(
                             subtitle,
@@ -210,10 +202,7 @@ class _WideLayout extends StatelessWidget {
                         style: body(15, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 24),
-                      AppCard(
-                        padding: const EdgeInsets.all(28),
-                        child: child,
-                      ),
+                      AppCard(padding: const EdgeInsets.all(28), child: child),
                     ],
                   ),
                 ),

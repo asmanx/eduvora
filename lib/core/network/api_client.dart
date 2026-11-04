@@ -9,8 +9,8 @@ import '../errors/api_exception.dart';
 /// Klien HTTP tipis ke backend Eduvora. Tidak tahu apa pun soal fitur.
 class ApiClient {
   ApiClient({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+    : _client = client ?? http.Client(),
+      _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
 
   static const _timeout = Duration(seconds: 15);
 
@@ -24,8 +24,7 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     String? token,
-  }) =>
-      _send('POST', path, body: body, token: token);
+  }) => _send('POST', path, body: body, token: token);
 
   Future<Map<String, dynamic>> _send(
     String method,
@@ -54,7 +53,8 @@ class ApiClient {
     } on http.ClientException {
       throw const ApiException(
         code: 'NETWORK_ERROR',
-        message: 'Tidak bisa terhubung ke server. Periksa koneksi dan coba lagi.',
+        message:
+            'Tidak bisa terhubung ke server. Periksa koneksi dan coba lagi.',
       );
     }
 

@@ -89,7 +89,11 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: (v) => Validators.required(v, field: 'Password'),
             ),
             const SizedBox(height: 22),
-            PrimaryButton(label: 'Masuk', isLoading: _loading, onPressed: _login),
+            PrimaryButton(
+              label: 'Masuk',
+              isLoading: _loading,
+              onPressed: _login,
+            ),
             const SizedBox(height: 14),
             AuthFooterLink(
               text: 'Belum punya akun?',

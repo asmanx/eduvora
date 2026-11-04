@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/models/auth_session.dart';
+import '../../../classes/presentation/widgets/classes_summary_card.dart';
 import '../widgets/dashboard_shell.dart';
+import '../widgets/summary_card.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key, required this.session});
@@ -14,20 +16,15 @@ class StudentDashboard extends StatelessWidget {
     return DashboardShell(
       session: session,
       tagline: 'Siap belajar hari ini?',
-      items: const [
-        DashboardItem(
-          icon: Icons.class_rounded,
-          title: 'Kelas Saya',
-          description: 'Kelas yang kamu ikuti akan tampil di sini.',
-          color: AppColors.primary,
-        ),
-        DashboardItem(
+      cards: const [
+        ClassesSummaryCard(isTeacher: false),
+        SummaryCard(
           icon: Icons.assignment_rounded,
           title: 'Tugas Mendatang',
           description: 'Pantau tugas dan tenggat waktunya.',
           color: AppColors.accent,
         ),
-        DashboardItem(
+        SummaryCard(
           icon: Icons.trending_up_rounded,
           title: 'Progres Belajar',
           description: 'Lihat perkembangan belajarmu.',
