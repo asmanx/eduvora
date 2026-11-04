@@ -11,6 +11,8 @@ class AppTextField extends StatefulWidget {
     required this.hint,
     required this.icon,
     this.validator,
+    this.errorText,
+    this.onChanged,
     this.isPassword = false,
     this.enabled = true,
     this.autocorrect = true,
@@ -24,6 +26,11 @@ class AppTextField extends StatefulWidget {
   final String hint;
   final IconData icon;
   final String? Function(String?)? validator;
+
+  /// Error dari luar (mis. dari server). Selama terisi, form dianggap tidak
+  /// valid, jadi pemanggil harus menghapusnya saat pengguna mengubah isian.
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
   final bool isPassword;
   final bool enabled;
   final bool autocorrect;
@@ -39,15 +46,17 @@ class _AppTextFieldState extends State<AppTextField> {
   bool _hidden = true;
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c, width: w),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: c, width: w),
+  );
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
       validator: widget.validator,
+      forceErrorText: widget.errorText,
+      onChanged: widget.onChanged,
       enabled: widget.enabled,
       autocorrect: widget.autocorrect,
       keyboardType: widget.keyboardType,
@@ -64,8 +73,9 @@ class _AppTextFieldState extends State<AppTextField> {
         prefixIcon: Icon(widget.icon, color: AppColors.textSecondary),
         suffixIcon: widget.isPassword
             ? IconButton(
-                tooltip:
-                    _hidden ? 'Tampilkan password' : 'Sembunyikan password',
+                tooltip: _hidden
+                    ? 'Tampilkan password'
+                    : 'Sembunyikan password',
                 onPressed: widget.enabled
                     ? () => setState(() => _hidden = !_hidden)
                     : null,

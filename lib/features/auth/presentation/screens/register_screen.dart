@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/errors/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -20,6 +21,8 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  static const _fieldKeys = {'displayName', 'username', 'password'};
+
   final _formKey = GlobalKey<FormState>();
   final _displayName = TextEditingController();
   final _username = TextEditingController();
@@ -28,6 +31,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   UserRole _role = UserRole.student;
   bool _loading = false;
 
+  /// Error dari server per kolom (kunci: displayName, username, password).
+  final Map<String, String> _serverErrors = {};
+
   @override
   void dispose() {
     _displayName.dispose();
@@ -35,6 +41,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _password.dispose();
     _confirm.dispose();
     super.dispose();
+  }
+
+  void _clearServerError(String key) {
+    if (_serverErrors.containsKey(key)) {
+      setState(() => _serverErrors.remove(key));
+    }
+  }
+
+  /// Error yang bisa ditempelkan ke kolom. Selain itu jadi snackbar.
+  Map<String, String> _fieldErrorsFrom(ApiException e) {
+    final result = <String, String>{
+      for (final entry in e.fields.entries)
+        if (_fieldKeys.contains(entry.key)) entry.key: entry.value,
+    };
+    if (e.code == 'USERNAME_TAKEN') result['username'] = e.message;
+    return result;
   }
 
   Future<void> _register() async {
@@ -64,15 +86,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
         );
       // Router otomatis mengarahkan ke Home setelah status berubah.
     } catch (error) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      final fieldErrors = error is ApiException
+          ? _fieldErrorsFrom(error)
+          : <String, String>{};
+      if (fieldErrors.isNotEmpty) {
+        if (mounted) {
+          setState(() {
+            _serverErrors
+              ..clear()
+              ..addAll(fieldErrors);
+          });
+        }
+      } else {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(error.toString().replaceFirst('Exception: ', '')),
+              backgroundColor: Colors.redAccent,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -102,6 +137,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.name,
               enabled: !_loading,
               validator: Validators.displayName,
+              errorText: _serverErrors['displayName'],
+              onChanged: (_) => _clearServerError('displayName'),
             ),
             const SizedBox(height: 14),
             AppTextField(
@@ -112,6 +149,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               autocorrect: false,
               enabled: !_loading,
               validator: Validators.username,
+              errorText: _serverErrors['username'],
+              onChanged: (_) => _clearServerError('username'),
             ),
             const SizedBox(height: 14),
             AppTextField(
@@ -122,6 +161,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               isPassword: true,
               enabled: !_loading,
               validator: Validators.password,
+              errorText: _serverErrors['password'],
+              onChanged: (_) => _clearServerError('password'),
             ),
             const SizedBox(height: 14),
             AppTextField(
