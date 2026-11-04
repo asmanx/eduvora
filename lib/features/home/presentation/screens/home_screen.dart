@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text.dart';
-import '../../../../shared/widgets/secondary_button.dart';
+import '../../../auth/data/models/user_role.dart';
 import '../../../auth/presentation/auth_scope.dart';
+import '../student/student_dashboard.dart';
+import '../teacher/teacher_dashboard.dart';
 
-/// Placeholder sementara sampai dashboard siswa/guru dibuat.
+/// Memilih dashboard berdasarkan peran yang dikirim server.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -13,41 +14,15 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = AuthScope.of(context).session;
 
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Beranda Eduvora', style: heading(26)),
-                const SizedBox(height: 6),
-                Text(
-                  'Dashboard segera hadir.',
-                  style: body(14.5, color: AppColors.textSecondary),
-                ),
-                if (session != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Halo, ${session.displayName} (${session.role.label})',
-                    style: body(15, weight: FontWeight.w800),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: 200,
-                  child: SecondaryButton(
-                    label: 'Keluar',
-                    onPressed: () => AuthScope.read(context).signOut(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    // Router hanya membuka Home saat login, jadi ini hanya jeda singkat
+    // ketika sesi sedang dibersihkan saat keluar.
+    if (session == null) {
+      return const Scaffold(backgroundColor: AppColors.bg);
+    }
+
+    return switch (session.role) {
+      UserRole.student => StudentDashboard(session: session),
+      UserRole.teacher => TeacherDashboard(session: session),
+    };
   }
 }
