@@ -4,7 +4,7 @@ import '../models/class_room.dart';
 
 /// Satu-satunya pintu komunikasi fitur kelas dengan backend.
 class ClassRepository {
-  ClassRepository({required ApiClient api}) : _api = api;
+  ClassRepository({required this._api});
 
   final ApiClient _api;
 
