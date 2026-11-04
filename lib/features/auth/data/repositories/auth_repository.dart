@@ -5,7 +5,7 @@ import '../models/user_role.dart';
 
 /// Satu-satunya pintu komunikasi fitur auth dengan backend.
 class AuthRepository {
-  AuthRepository({required this._api}) ;
+  AuthRepository({required this._api});
 
   final ApiClient _api;
 
@@ -15,12 +15,15 @@ class AuthRepository {
     required String password,
     required UserRole role,
   }) async {
-    final json = await _api.post('/api/auth/register', body: {
-      'displayName': displayName,
-      'username': username,
-      'password': password,
-      'role': role.apiValue,
-    });
+    final json = await _api.post(
+      '/api/auth/register',
+      body: {
+        'displayName': displayName,
+        'username': username,
+        'password': password,
+        'role': role.apiValue,
+      },
+    );
     return _parse(() => AuthSession.fromJson(json));
   }
 
@@ -28,10 +31,10 @@ class AuthRepository {
     required String username,
     required String password,
   }) async {
-    final json = await _api.post('/api/auth/login', body: {
-      'username': username,
-      'password': password,
-    });
+    final json = await _api.post(
+      '/api/auth/login',
+      body: {'username': username, 'password': password},
+    );
     return _parse(() => AuthSession.fromJson(json));
   }
 

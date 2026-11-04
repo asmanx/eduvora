@@ -1,15 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/errors/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
 import '../data/models/auth_session.dart';
+import '../data/models/user_role.dart';
+import '../data/repositories/auth_repository.dart';
 
 enum AuthStatus { checking, authenticated, unauthenticated }
 
 /// Status login aplikasi. Didengarkan oleh router untuk mengatur halaman.
 class AuthController extends ChangeNotifier {
-  AuthController({TokenStorage? tokenStorage})
-      : _tokenStorage = tokenStorage ?? TokenStorage();
+  AuthController({required this._repository, TokenStorage? tokenStorage})
+    : _tokenStorage = tokenStorage ?? TokenStorage();
 
+  final AuthRepository _repository;
   final TokenStorage _tokenStorage;
 
   AuthStatus _status = AuthStatus.checking;
@@ -19,16 +23,21 @@ class AuthController extends ChangeNotifier {
   AuthSession? get session => _session;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
-  /// Dipanggil sekali saat aplikasi dibuka.
+  /// Dipanggil sekali saat aplikasi dibuka: memulihkan sesi lewat /api/auth/me.
   Future<void> restore() async {
     try {
       final token = await _tokenStorage.readToken();
       if (token != null) {
-        // TODO(backend): validasi token ke endpoint "saya" (misalnya
-        // GET /auth/me) lalu bangun AuthSession dari responsnya. Sebelum
-        // backend ada, sesi tidak bisa dipulihkan, jadi token dibuang.
-        await _tokenStorage.deleteToken();
+        final session = await _repository.me(token);
+        _session = session;
+        _status = AuthStatus.authenticated;
+        notifyListeners();
+        return;
       }
+    } on ApiException catch (e) {
+      // Token ditolak server: buang. Masalah jaringan: token dipertahankan
+      // agar sesi bisa dipulihkan pada pembukaan berikutnya.
+      if (e.isInvalidToken) await _safeDeleteToken();
     } catch (_) {
       // Penyimpanan tidak bisa dibaca: anggap belum login.
     }
@@ -36,27 +45,55 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Menandai pengguna sudah login.
-  ///
-  /// [persistToken] false = sesi hanya di memori (dipakai placeholder
-  /// sebelum backend ada).
-  Future<void> signIn(AuthSession session, {bool persistToken = true}) async {
-    if (persistToken) {
+  Future<void> login({
+    required String username,
+    required String password,
+  }) async {
+    final session = await _repository.login(
+      username: username,
+      password: password,
+    );
+    await _start(session);
+  }
+
+  Future<void> register({
+    required String displayName,
+    required String username,
+    required String password,
+    required UserRole role,
+  }) async {
+    final session = await _repository.register(
+      displayName: displayName,
+      username: username,
+      password: password,
+      role: role,
+    );
+    await _start(session);
+  }
+
+  Future<void> signOut() async {
+    await _safeDeleteToken();
+    _session = null;
+    _status = AuthStatus.unauthenticated;
+    notifyListeners();
+  }
+
+  Future<void> _start(AuthSession session) async {
+    try {
       await _tokenStorage.saveToken(session.token);
+    } catch (_) {
+      // Sesi tetap berjalan di memori walau token gagal disimpan.
     }
     _session = session;
     _status = AuthStatus.authenticated;
     notifyListeners();
   }
 
-  Future<void> signOut() async {
+  Future<void> _safeDeleteToken() async {
     try {
       await _tokenStorage.deleteToken();
     } catch (_) {
-      // Tetap keluar walau penyimpanan gagal dibersihkan.
+      // Tetap lanjut walau penyimpanan gagal dibersihkan.
     }
-    _session = null;
-    _status = AuthStatus.unauthenticated;
-    notifyListeners();
   }
 }

@@ -6,9 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import '../../data/models/auth_session.dart';
-import '../auth_scope.dart';
 import '../../data/models/user_role.dart';
+import '../auth_scope.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/role_selector.dart';
@@ -42,40 +41,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_loading || !_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
 
-    try {
-      // TODO: AuthRepository.register(
-      //   displayName: _displayName.text.trim(),  // nama tampil, bebas
-      //   username: _username.text.trim(),        // unik, dicek oleh backend
-      //   password: _password.text,
-      //   role: _role.apiValue,
-      // ) lalu login otomatis dan simpan token.
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+    // Diambil sebelum await: layar ini akan hilang saat router pindah ke Home.
+    final auth = AuthScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final roleLabel = _role.label;
 
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
+    try {
+      await auth.register(
+        displayName: _displayName.text.trim(),
+        username: _username.text.trim(),
+        password: _password.text,
+        role: _role,
+      );
+      messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Selamat! Akun ${_role.label} berhasil dibuat.'),
+            content: Text('Selamat! Akun $roleLabel berhasil dibuat.'),
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.success,
           ),
         );
-      // PLACEHOLDER sebelum backend: sesi hanya di memori (token tidak
-      // ditulis ke penyimpanan). Nanti diganti hasil AuthRepository.register.
-      await AuthScope.read(context).signIn(
-        AuthSession(
-          token: 'simulasi',
-          username: _username.text.trim(),
-          displayName: _displayName.text.trim(),
-          role: _role,
-        ),
-        persistToken: false,
-      );
       // Router otomatis mengarahkan ke Home setelah status berubah.
     } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
+      messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(

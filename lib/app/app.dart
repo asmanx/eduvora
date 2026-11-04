@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/network/api_client.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/data/repositories/auth_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/auth_scope.dart';
 import 'router/app_router.dart';
@@ -20,7 +22,7 @@ class _EduvoraAppState extends State<EduvoraApp> {
   @override
   void initState() {
     super.initState();
-    _auth = AuthController();
+    _auth = AuthController(repository: AuthRepository(api: ApiClient()));
     _router = createAppRouter(_auth);
     _auth.restore();
   }
