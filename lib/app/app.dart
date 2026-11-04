@@ -1,18 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
+import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/auth_scope.dart';
 import 'router/app_router.dart';
 
-class EduvoraApp extends StatelessWidget {
+class EduvoraApp extends StatefulWidget {
   const EduvoraApp({super.key});
 
   @override
+  State<EduvoraApp> createState() => _EduvoraAppState();
+}
+
+class _EduvoraAppState extends State<EduvoraApp> {
+  late final AuthController _auth;
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = AuthController();
+    _router = createAppRouter(_auth);
+    _auth.restore();
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _auth.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Eduvora',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      routerConfig: appRouter,
+    return AuthScope(
+      controller: _auth,
+      child: MaterialApp.router(
+        title: 'Eduvora',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        routerConfig: _router,
+      ),
     );
   }
 }

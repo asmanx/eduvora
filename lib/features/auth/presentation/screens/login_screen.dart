@@ -5,6 +5,9 @@ import '../../../../app/router/route_names.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../data/models/auth_session.dart';
+import '../../data/models/user_role.dart';
+import '../auth_scope.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_scaffold.dart';
 
@@ -37,7 +40,19 @@ class _LoginScreenState extends State<LoginScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 800));
 
       if (!mounted) return;
-      context.go(RouteNames.home);
+      // PLACEHOLDER sebelum backend: peran dan nama belum berasal dari server,
+      // dan sesi hanya di memori (token tidak ditulis ke penyimpanan).
+      final username = _username.text.trim();
+      await AuthScope.read(context).signIn(
+        AuthSession(
+          token: 'simulasi',
+          username: username,
+          displayName: username,
+          role: UserRole.student,
+        ),
+        persistToken: false,
+      );
+      // Router otomatis mengarahkan ke Home setelah status berubah.
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

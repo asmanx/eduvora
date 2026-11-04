@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../data/models/auth_session.dart';
+import '../auth_scope.dart';
 import '../../data/models/user_role.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_scaffold.dart';
@@ -59,7 +61,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
             backgroundColor: AppColors.success,
           ),
         );
-      context.go(RouteNames.home);
+      // PLACEHOLDER sebelum backend: sesi hanya di memori (token tidak
+      // ditulis ke penyimpanan). Nanti diganti hasil AuthRepository.register.
+      await AuthScope.read(context).signIn(
+        AuthSession(
+          token: 'simulasi',
+          username: _username.text.trim(),
+          displayName: _displayName.text.trim(),
+          role: _role,
+        ),
+        persistToken: false,
+      );
+      // Router otomatis mengarahkan ke Home setelah status berubah.
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
