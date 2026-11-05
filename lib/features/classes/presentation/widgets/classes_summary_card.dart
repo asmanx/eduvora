@@ -22,37 +22,76 @@ class ClassesSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.class_rounded,
-              color: AppColors.primary,
-              size: 26,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: const Icon(
+                  Icons.class_rounded,
+                  color: AppColors.primary,
+                  size: 27,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  'KELAS',
+                  style: body(
+                    10,
+                    color: AppColors.primary,
+                    weight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
           Text('Kelas Saya', style: heading(18)),
-          const SizedBox(height: 4),
-          _content(controller),
           const SizedBox(height: 8),
-          TextButton(
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(0, 36),
-              alignment: Alignment.centerLeft,
-            ),
-            onPressed: () => context.push(RouteNames.classes),
-            child: Text(
-              'Lihat semua kelas',
-              style: body(
-                13.5,
-                color: AppColors.primary,
-                weight: FontWeight.w800,
+          _content(controller),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.08),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+              onPressed: () => context.push(RouteNames.classes),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Lihat semua kelas',
+                    style: body(
+                      13,
+                      color: AppColors.primary,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  const Icon(Icons.arrow_forward_rounded, size: 16),
+                ],
               ),
             ),
           ),
@@ -73,12 +112,13 @@ class ClassesSummaryCard extends StatelessWidget {
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
               minimumSize: const Size(0, 32),
+              alignment: Alignment.centerLeft,
             ),
             onPressed: controller.load,
             child: Text(
               'Coba lagi',
               style: body(
-                13.5,
+                13,
                 color: AppColors.primary,
                 weight: FontWeight.w800,
               ),
@@ -90,10 +130,10 @@ class ClassesSummaryCard extends StatelessWidget {
 
     if (controller.status != LoadStatus.loaded) {
       return const Padding(
-        padding: EdgeInsets.only(top: 6),
+        padding: EdgeInsets.only(top: 8, bottom: 8),
         child: SizedBox(
-          width: 20,
-          height: 20,
+          width: 22,
+          height: 22,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
             color: AppColors.primary,
@@ -103,12 +143,32 @@ class ClassesSummaryCard extends StatelessWidget {
     }
 
     final classes = controller.classes;
+
     if (classes.isEmpty) {
-      return Text(
-        isTeacher
-            ? 'Belum ada kelas. Buat kelas pertamamu.'
-            : 'Belum ada kelas. Gabung dengan kode dari gurumu.',
-        style: muted,
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.info_outline_rounded,
+              size: 19,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                isTeacher ? 'Belum ada kelas. Buat kelas pertamamu.' : 'Belum ada kelas. Gunakan kode kelas dari guru untuk bergabung.',
+                style: muted,
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -116,22 +176,48 @@ class ClassesSummaryCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${classes.length} kelas ${isTeacher ? 'diampu' : 'diikuti'}',
-          style: body(14, weight: FontWeight.w800),
+          '${classes.length} kelas ${isTeacher ? 'yang kamu ampu' : 'yang kamu ikuti'}',
+          style: body(14, weight: FontWeight.w900),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 12),
         for (final item in classes.take(3))
           Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Text(
-              '\u2022 ${item.name}',
-              style: muted,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    item.name,
+                    style: body(
+                      13.5,
+                      color: AppColors.textPrimary,
+                      weight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         if (classes.length > 3)
-          Text('dan ${classes.length - 3} lainnya', style: muted),
+          Text(
+            'dan ${classes.length - 3} kelas lainnya',
+            style: body(
+              12,
+              color: AppColors.textSecondary,
+              weight: FontWeight.w700,
+            ),
+          ),
       ],
     );
   }
