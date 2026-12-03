@@ -7,6 +7,8 @@ import '../features/auth/data/repositories/auth_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/auth_scope.dart';
 import '../features/classes/data/repositories/class_repository.dart';
+import '../features/materials/data/repositories/material_notes_repository.dart';
+import '../features/materials/data/repositories/flashcard_repository.dart';
 import '../features/classes/presentation/classes_controller.dart';
 import '../features/classes/presentation/classes_scope.dart';
 import 'router/app_router.dart';
@@ -21,6 +23,8 @@ class EduvoraApp extends StatefulWidget {
 class _EduvoraAppState extends State<EduvoraApp> {
   late final AuthController _auth;
   late final ClassesController _classes;
+  late final MaterialNotesRepository _notesRepository;
+  late final FlashcardRepository _flashcardRepository;
   late final GoRouter _router;
 
   @override
@@ -28,11 +32,17 @@ class _EduvoraAppState extends State<EduvoraApp> {
     super.initState();
     final api = ApiClient();
     _auth = AuthController(repository: AuthRepository(api: api));
+    _notesRepository = MaterialNotesRepository(api: api);
+    _flashcardRepository = FlashcardRepository(api: api);
     _classes = ClassesController(
       repository: ClassRepository(api: api),
       auth: _auth,
     );
-    _router = createAppRouter(_auth);
+    _router = createAppRouter(
+      _auth,
+      notesRepository: _notesRepository,
+      flashcardRepository: _flashcardRepository,
+    );
     _auth.restore();
   }
 

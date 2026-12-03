@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/api_exception.dart';
@@ -10,8 +12,11 @@ enum AuthStatus { checking, authenticated, unauthenticated }
 
 /// Status login aplikasi. Didengarkan oleh router untuk mengatur halaman.
 class AuthController extends ChangeNotifier {
-  AuthController({required this._repository, TokenStorage? tokenStorage})
-    : _tokenStorage = tokenStorage ?? TokenStorage();
+  AuthController({
+    required AuthRepository repository,
+    TokenStorage? tokenStorage,
+  }) : _repository = repository,
+       _tokenStorage = tokenStorage ?? TokenStorage();
 
   final AuthRepository _repository;
   final TokenStorage _tokenStorage;

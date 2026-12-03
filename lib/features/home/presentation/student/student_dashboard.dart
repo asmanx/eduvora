@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/models/auth_session.dart';
 import '../../../classes/presentation/widgets/classes_summary_card.dart';
 import '../widgets/dashboard_shell.dart';
-import '../widgets/summary_card.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key, required this.session});
@@ -16,50 +17,36 @@ class StudentDashboard extends StatelessWidget {
     return DashboardShell(
       session: session,
       tagline: 'Siap belajar hari ini?',
-      topContent: const _StudentQuickActions(),
-      cards: const [
-        ClassesSummaryCard(isTeacher: false),
-        SummaryCard(
-          icon: Icons.assignment_rounded,
-          title: 'Tugas Mendatang',
-          description: 'Pantau tugas dan tenggat waktunya.',
-          color: AppColors.accent,
-        ),
-        SummaryCard(
-          icon: Icons.trending_up_rounded,
-          title: 'Progres Belajar',
-          description: 'Lihat perkembangan belajarmu.',
-          color: AppColors.highlight,
-        ),
-      ],
+      topContent: const _StudentDashboardTools(),
+      cards: const [ClassesSummaryCard(isTeacher: false)],
     );
+  }
+}
+
+class _StudentDashboardTools extends StatelessWidget {
+  const _StudentDashboardTools();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _StudentQuickActions();
   }
 }
 
 class _StudentQuickActions extends StatelessWidget {
   const _StudentQuickActions();
 
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature sedang dipersiapkan.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final actions = [
       _QuickActionData(
-        icon: Icons.route_rounded,
-        title: 'Learning Journey',
+        icon: Icons.event_note_rounded,
+        title: 'Personal Planner',
         color: AppColors.primary,
       ),
       _QuickActionData(
         icon: Icons.calendar_month_rounded,
-        title: 'Personal Planner',
-        color: AppColors.accent,
+        title: 'Aktivitas Pribadi',
+        color: const Color(0xFFE57373),
       ),
       _QuickActionData(
         icon: Icons.groups_rounded,
@@ -69,28 +56,87 @@ class _StudentQuickActions extends StatelessWidget {
       _QuickActionData(
         icon: Icons.insights_rounded,
         title: 'Progres Belajar',
-        color: const Color(0xFF8B70D6),
+        color: const Color(0xFFF4B740),
+      ),
+      _QuickActionData(
+        icon: Icons.calendar_month_rounded,
+        title: 'Jadwal Pelajaran',
+        color: AppColors.primary,
+      ),
+      _QuickActionData(
+        icon: Icons.style_rounded,
+        title: 'Flashcard',
+        color: const Color(0xFFE57373),
+      ),
+      _QuickActionData(
+        icon: Icons.menu_book_rounded,
+        title: 'Catatan Materi',
+        color: AppColors.highlight,
+      ),
+      _QuickActionData(
+        icon: Icons.sticky_note_2_rounded,
+        title: 'Sticky Note',
+        color: const Color(0xFFF4B740),
       ),
     ];
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          for (final action in actions)
-            Expanded(
-              child: _QuickActionButton(
-                action: action,
-                onTap: () => _showComingSoon(context, action.title),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tileHeight = constraints.maxWidth < 340
+              ? 100.0
+              : constraints.maxWidth < 600
+              ? 104.0
+              : constraints.maxWidth < 900
+              ? 110.0
+              : 116.0;
+
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: actions.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 10,
+              mainAxisExtent: tileHeight,
             ),
-        ],
+            itemBuilder: (context, index) {
+              final action = actions[index];
+
+              return _QuickActionButton(
+                action: action,
+                onTap: () {
+                  switch (action.title) {
+                    case 'Personal Planner':
+                      context.push(RouteNames.personalActivities);
+                    case 'Aktivitas Pribadi':
+                      context.push(RouteNames.planner);
+                    case 'Kolaborasi':
+                      context.push(RouteNames.collaboration);
+                    case 'Progres Belajar':
+                      context.push(RouteNames.progress);
+                    case 'Jadwal Pelajaran':
+                      context.push(RouteNames.schedule);
+                    case 'Flashcard':
+                      context.push(RouteNames.flashcards);
+                    case 'Catatan Materi':
+                      context.push(RouteNames.materialNotes);
+                    case 'Sticky Note':
+                      context.push(RouteNames.stickyNotes);
+                  }
+                },
+              );
+            },
+          );
+        },
       ),
     );
   }

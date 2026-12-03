@@ -5,7 +5,9 @@ import '../models/user_role.dart';
 
 /// Satu-satunya pintu komunikasi fitur auth dengan backend.
 class AuthRepository {
-  AuthRepository({required this._api});
+  // Parameter publik untuk dependency injection.
+  // ignore: prefer_initializing_formals
+  AuthRepository({required ApiClient api}) : _api = api;
 
   final ApiClient _api;
 

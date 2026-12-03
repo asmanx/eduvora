@@ -1,8 +1,11 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/api_exception.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/models/class_room.dart';
+import '../data/models/class_material.dart';
 import '../data/repositories/class_repository.dart';
 
 enum LoadStatus { idle, loading, loaded, error }
@@ -10,7 +13,11 @@ enum LoadStatus { idle, loading, loaded, error }
 /// Daftar kelas milik pengguna yang sedang login.
 /// Dimuat otomatis setelah login dan dibersihkan saat keluar.
 class ClassesController extends ChangeNotifier {
-  ClassesController({required this._repository, required this._auth}) {
+  ClassesController({
+    required ClassRepository repository,
+    required AuthController auth,
+  }) : _repository = repository,
+       _auth = auth {
     _auth.addListener(_onAuthChanged);
   }
 
@@ -80,8 +87,84 @@ class ClassesController extends ChangeNotifier {
     return joined;
   }
 
+  Future<List<ClassMaterial>> listMaterials(String classId) =>
+      _guard((token) => _repository.listMaterials(token, classId));
+
+  /// Membuka detail materi dan memulai progres jika pengguna adalah siswa.
+  Future<ClassMaterial> openMaterial({
+    required String classId,
+    required String materialId,
+    required bool trackProgress,
+  }) {
+    return _guard((token) async {
+      if (trackProgress) {
+        await _repository.startMaterialProgress(token, classId, materialId);
+      }
+
+      return _repository.detailMaterial(token, classId, materialId);
+    });
+  }
+
+  /// Menandai materi sebagai selesai dipelajari oleh siswa.
+  Future<MaterialProgress> completeMaterial({
+    required String classId,
+    required String materialId,
+  }) {
+    return _guard(
+      (token) =>
+          _repository.completeMaterialProgress(token, classId, materialId),
+    );
+  }
+
+  Future<ClassMaterial> createMaterial({
+    required String classId,
+    required String title,
+    String? body,
+    required List<Map<String, String>> links,
+  }) {
+    return _guard(
+      (token) => _repository.createMaterial(
+        token,
+        classId,
+        title: title,
+        body: body,
+        links: links,
+      ),
+    );
+  }
+
+  Future<List<MaterialAttachment>> uploadAttachments({
+    required String classId,
+    required String materialId,
+    required List<({String name, Uint8List bytes})> files,
+  }) {
+    return _guard(
+      (token) => _repository.uploadAttachments(
+        token,
+        classId,
+        materialId,
+        files: files,
+      ),
+    );
+  }
+
   Future<ClassDetail> detail(String id) =>
       _guard((token) => _repository.detail(token, id));
+
+  Future<Uint8List> downloadAttachment({
+    required String classId,
+    required String materialId,
+    required String attachmentId,
+  }) {
+    return _guard(
+      (token) => _repository.downloadAttachment(
+        token,
+        classId,
+        materialId,
+        attachmentId,
+      ),
+    );
+  }
 
   Future<T> _guard<T>(Future<T> Function(String token) run) async {
     final token = _auth.session?.token;
