@@ -7,11 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import '../../data/models/user_role.dart';
 import '../auth_scope.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/role_selector.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -28,7 +26,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  UserRole _role = UserRole.student;
   bool _loading = false;
 
   /// Error dari server per kolom (kunci: displayName, username, password).
@@ -66,20 +63,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // Diambil sebelum await: layar ini akan hilang saat router pindah ke Home.
     final auth = AuthScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
-    final roleLabel = _role.label;
 
     try {
       await auth.register(
         displayName: _displayName.text.trim(),
         username: _username.text.trim(),
         password: _password.text,
-        role: _role,
       );
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Selamat! Akun $roleLabel berhasil dibuat.'),
+            content: const Text('Selamat! Akun siswa berhasil dibuat.'),
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.success,
           ),
@@ -117,18 +112,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Buat akun Eduvora',
-      subtitle: 'Pilih peranmu dan mulai perjalanan belajar di Eduvora.',
+      subtitle: 'Buat akun dan mulai perjalanan belajarmu di Eduvora.',
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            RoleSelector(
-              value: _role,
-              enabled: !_loading,
-              onChanged: (r) => setState(() => _role = r),
-            ),
-            const SizedBox(height: 18),
             AppTextField(
               controller: _displayName,
               label: 'Nama Pengguna',

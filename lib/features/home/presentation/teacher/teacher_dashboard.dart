@@ -32,6 +32,7 @@ class TeacherDashboard extends StatelessWidget {
     );
   }
 }
+
 class _PreviewNotice extends StatelessWidget {
   const _PreviewNotice();
 

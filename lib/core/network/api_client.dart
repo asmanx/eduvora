@@ -42,6 +42,7 @@ class ApiClient {
     String path, {
     required List<({String name, Uint8List bytes})> files,
     String? token,
+    String fieldName = 'files',
   }) async {
     final uri = Uri.parse('$_baseUrl$path');
     final request = http.MultipartRequest('POST', uri);
@@ -54,7 +55,7 @@ class ApiClient {
     request.files.addAll(
       files.map(
         (file) => http.MultipartFile.fromBytes(
-          'files',
+          fieldName,
           file.bytes,
           filename: file.name,
         ),

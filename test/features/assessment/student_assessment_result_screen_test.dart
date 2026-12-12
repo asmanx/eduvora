@@ -1,4 +1,4 @@
-﻿import 'package:eduvora/features/assessment/data/models/assessment_item.dart';
+import 'package:eduvora/features/assessment/data/models/assessment_item.dart';
 import 'package:eduvora/features/assessment/data/repositories/assessment_demo_repository.dart';
 import 'package:eduvora/features/assessment/data/repositories/student_assessment_submission_repository.dart';
 import 'package:eduvora/features/assessment/presentation/screens/student_assessment_result_screen.dart';
@@ -29,14 +29,8 @@ AssessmentItem _createAssessment({
         prompt: 'Apa kepanjangan dari HTML?',
         type: AssessmentQuestionType.multipleChoice,
         options: [
-          AssessmentOption(
-            id: 'option-1',
-            text: 'HyperText Markup Language',
-          ),
-          AssessmentOption(
-            id: 'option-2',
-            text: 'HighText Machine Language',
-          ),
+          AssessmentOption(id: 'option-1', text: 'HyperText Markup Language'),
+          AssessmentOption(id: 'option-2', text: 'HighText Machine Language'),
         ],
         correctOptionIndex: 0,
         points: 5,
@@ -67,10 +61,7 @@ void main() {
     classId = 'class-$prefix';
     studentUsername = 'student-$prefix';
 
-    assessment = _createAssessment(
-      id: 'assessment-$prefix',
-      classId: classId,
-    );
+    assessment = _createAssessment(id: 'assessment-$prefix', classId: classId);
 
     AssessmentDemoRepository.addAssessment(assessment);
   });
@@ -80,19 +71,12 @@ void main() {
       assessment: assessment,
       studentUsername: studentUsername,
       studentName: studentName,
-      selectedOptions: const {
-        'question-mcq': 0,
-      },
-      essayAnswers: const {
-        'question-essay': essayAnswer,
-      },
+      selectedOptions: const {'question-mcq': 0},
+      essayAnswers: const {'question-essay': essayAnswer},
     );
   }
 
-  Future<void> pumpScreen(
-    WidgetTester tester, {
-    String? assessmentId,
-  }) async {
+  Future<void> pumpScreen(WidgetTester tester, {String? assessmentId}) async {
     await tester.pumpWidget(
       MaterialApp(
         home: StudentAssessmentResultScreen(
@@ -113,10 +97,7 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.text('Hasil Assessment'), findsOneWidget);
-      expect(
-        find.text('Hasil Assessment belum tersedia.'),
-        findsOneWidget,
-      );
+      expect(find.text('Hasil Assessment belum tersedia.'), findsOneWidget);
 
       expect(find.text(assessment.title), findsNothing);
       expect(find.text('Nilai pilihan ganda'), findsNothing);
@@ -136,9 +117,7 @@ void main() {
       expect(find.text('100'), findsOneWidget);
 
       expect(
-        find.text(
-          '1 jawaban benar dari 1 soal pilihan ganda yang dinilai.',
-        ),
+        find.text('1 jawaban benar dari 1 soal pilihan ganda yang dinilai.'),
         findsOneWidget,
       );
 
@@ -166,8 +145,7 @@ void main() {
     ) async {
       submitAnswers();
 
-      final gradedSubmission =
-          StudentAssessmentSubmissionRepository.gradeEssay(
+      final gradedSubmission = StudentAssessmentSubmissionRepository.gradeEssay(
         assessment: assessment,
         studentUsername: studentUsername,
         questionId: 'question-essay',
@@ -205,10 +183,7 @@ void main() {
       );
 
       expect(find.text('Hasil Assessment'), findsOneWidget);
-      expect(
-        find.text('Hasil Assessment belum tersedia.'),
-        findsOneWidget,
-      );
+      expect(find.text('Hasil Assessment belum tersedia.'), findsOneWidget);
 
       expect(find.text('Nilai pilihan ganda'), findsNothing);
       expect(find.text('Hasil penilaian esai'), findsNothing);

@@ -387,11 +387,12 @@ class _AssessmentCard extends StatelessWidget {
 
     final statusLabel = switch (status) {
       _StudentAssessmentStatus.pending => 'Belum dikerjakan',
-      _StudentAssessmentStatus.completed => item.isAssignment
-          ? (submission?.assignmentGraded == true
-              ? 'Sudah dinilai'
-              : 'Sudah dikumpulkan')
-          : 'Selesai',
+      _StudentAssessmentStatus.completed =>
+        item.isAssignment
+            ? (submission?.assignmentGraded == true
+                  ? 'Sudah dinilai'
+                  : 'Sudah dikumpulkan')
+            : 'Selesai',
       _StudentAssessmentStatus.closed => 'Ditutup',
     };
 
@@ -404,11 +405,12 @@ class _AssessmentCard extends StatelessWidget {
     final actionLabel = switch (status) {
       _StudentAssessmentStatus.pending =>
         item.isAssignment ? 'Kerjakan Tugas' : 'Mulai Kuis',
-      _StudentAssessmentStatus.completed => item.isAssignment
-          ? (submission?.assignmentGraded == true
-              ? 'Lihat Penilaian'
-              : 'Lihat Pengumpulan')
-          : 'Lihat Hasil',
+      _StudentAssessmentStatus.completed =>
+        item.isAssignment
+            ? (submission?.assignmentGraded == true
+                  ? 'Lihat Penilaian'
+                  : 'Lihat Pengumpulan')
+            : 'Lihat Hasil',
       _StudentAssessmentStatus.closed => 'Assessment Ditutup',
     };
 

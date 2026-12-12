@@ -1,7 +1,8 @@
+import 'dart:typed_data';
+
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/auth_session.dart';
-import '../models/user_role.dart';
 
 /// Satu-satunya pintu komunikasi fitur auth dengan backend.
 class AuthRepository {
@@ -15,7 +16,6 @@ class AuthRepository {
     required String displayName,
     required String username,
     required String password,
-    required UserRole role,
   }) async {
     final json = await _api.post(
       '/api/auth/register',
@@ -23,7 +23,6 @@ class AuthRepository {
         'displayName': displayName,
         'username': username,
         'password': password,
-        'role': role.apiValue,
       },
     );
     return _parse(() => AuthSession.fromJson(json));
@@ -48,6 +47,65 @@ class AuthRepository {
         json['user'] as Map<String, dynamic>,
         token: token,
       ),
+    );
+  }
+
+  /// Memperbarui nama tampilan dan username akun siswa.
+  Future<AuthSession> updateProfile({
+    required String token,
+    required String displayName,
+    required String username,
+  }) async {
+    final json = await _api.patch(
+      '/api/auth/profile',
+      token: token,
+      body: {'displayName': displayName, 'username': username},
+    );
+
+    return _parse(
+      () => AuthSession.fromUser(
+        json['user'] as Map<String, dynamic>,
+        token: token,
+      ),
+    );
+  }
+
+  /// Mengunggah foto profil siswa.
+  Future<AuthSession> uploadAvatar({
+    required String token,
+    required String name,
+    required Uint8List bytes,
+  }) async {
+    final json = await _api.postFiles(
+      '/api/auth/avatar',
+      token: token,
+      fieldName: 'avatar',
+      files: [(name: name, bytes: bytes)],
+    );
+
+    return _parse(
+      () => AuthSession.fromUser(
+        json['user'] as Map<String, dynamic>,
+        token: token,
+      ),
+    );
+  }
+
+  /// Mengambil foto profil pengguna yang sedang login.
+  Future<Uint8List> getAvatar(String token) {
+    return _api.getBytes('/api/auth/avatar', token: token);
+  }
+
+  /// Mengganti password setelah diverifikasi oleh backend.
+  Future<void> changePassword({
+    required String token,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _api.patch(
+      '/api/auth/password',
+      token: token,
+      body: {'currentPassword': currentPassword, 'newPassword': newPassword},
     );
   }
 

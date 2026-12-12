@@ -171,7 +171,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.text('Kuis tidak ditemukan'), findsOneWidget);
+        expect(find.text('Assessment tidak ditemukan'), findsOneWidget);
         expect(find.text(activeAssessment.title), findsNothing);
         expect(find.text(draftAssessment.title), findsNothing);
         expect(find.text(closedAssessment.title), findsNothing);
@@ -183,7 +183,7 @@ void main() {
     ) async {
       await pumpScreen(tester);
 
-      expect(find.text('Total Kuis'), findsOneWidget);
+      expect(find.text('Total Assessment'), findsOneWidget);
       expect(find.text('Aktif'), findsWidgets);
       expect(find.text('Draf'), findsWidgets);
 

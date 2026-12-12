@@ -227,6 +227,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
 
     return true;
   }
+
   AssessmentItem _buildAssessment({
     required String id,
     required AssessmentStatus status,
@@ -249,14 +250,13 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
             )
             .toList();
 
-        final correctOptionIndex =
-            draft.type == _QuestionType.multipleChoice
-                ? options.indexWhere(
-                    (option) =>
-                        option.text ==
-                        draft.options[draft.correctOption].text.trim(),
-                  )
-                : null;
+        final correctOptionIndex = draft.type == _QuestionType.multipleChoice
+            ? options.indexWhere(
+                (option) =>
+                    option.text ==
+                    draft.options[draft.correctOption].text.trim(),
+              )
+            : null;
 
         questions.add(
           AssessmentQuestion(
@@ -290,8 +290,9 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
       description: _descriptionController.text.trim(),
       instruction: _instructionController.text.trim(),
       questionCount: questions.length,
-      durationMinutes:
-          isQuiz ? (int.tryParse(_durationController.text.trim()) ?? 30) : 0,
+      durationMinutes: isQuiz
+          ? (int.tryParse(_durationController.text.trim()) ?? 30)
+          : 0,
       participantCount: 0,
       submissionCount: 0,
       status: status,
@@ -305,12 +306,14 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
       attachments: attachments,
     );
   }
+
   void _persistAssessment(AssessmentStatus status) {
     if (!_validateAssessment()) return;
 
     final now = DateTime.now();
     final assessmentId =
-        _savedAssessmentId ?? '${_assessmentType.name}-${now.microsecondsSinceEpoch}';
+        _savedAssessmentId ??
+        '${_assessmentType.name}-${now.microsecondsSinceEpoch}';
     final createdAt = _assessmentCreatedAt ?? now;
 
     final assessment = _buildAssessment(
@@ -404,10 +407,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
               style: body(12, color: AppColors.textSecondary),
             ),
             const Divider(height: 24),
-            _previewRow(
-              'Jenis',
-              isQuiz ? 'Ujian / Kuis' : 'Tugas Pengumpulan',
-            ),
+            _previewRow('Jenis', isQuiz ? 'Ujian / Kuis' : 'Tugas Pengumpulan'),
             if (isQuiz) ...[
               _previewRow('Jumlah soal', '${_questions.length} soal'),
               _previewRow('Pilihan ganda', '$multipleChoiceCount soal'),
@@ -415,9 +415,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
               _previewRow('Durasi', '${_durationController.text} menit'),
               _previewRow(
                 'Batas percobaan',
-                _attemptLimit == 0
-                    ? 'Tidak dibatasi'
-                    : '$_attemptLimit kali',
+                _attemptLimit == 0 ? 'Tidak dibatasi' : '$_attemptLimit kali',
               ),
             ] else ...[
               _previewRow(
@@ -441,6 +439,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
       ),
     );
   }
+
   Widget _previewRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -604,16 +603,14 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
           _buildAssessmentTypeOption(
             type: AssessmentType.quiz,
             title: 'Ujian / Kuis',
-            description:
-                'Buat soal pilihan ganda dan esai dengan pengaturan durasi serta percobaan.',
+            description: 'Buat soal pilihan ganda dan esai dengan pengaturan durasi serta percobaan.',
             icon: Icons.quiz_outlined,
           ),
           const SizedBox(height: 10),
           _buildAssessmentTypeOption(
             type: AssessmentType.assignment,
             title: 'Tugas Pengumpulan',
-            description:
-                'Berikan instruksi dan lampiran. Siswa dapat mengumpulkan jawaban berupa teks atau file.',
+            description: 'Berikan instruksi dan lampiran. Siswa dapat mengumpulkan jawaban berupa teks atau file.',
             icon: Icons.upload_file_outlined,
           ),
         ],
@@ -645,9 +642,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : AppColors.border,
+              color: isSelected ? AppColors.primary : AppColors.border,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -688,10 +683,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
                     const SizedBox(height: 5),
                     Text(
                       description,
-                      style: body(
-                        11,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: body(11, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -701,9 +693,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
                 isSelected
                     ? Icons.radio_button_checked
                     : Icons.radio_button_off,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
                 size: 21,
               ),
             ],
@@ -712,6 +702,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
       ),
     );
   }
+
   Widget _buildInformationSection() {
     return AppCard(
       child: Column(
@@ -795,10 +786,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
               },
             ),
             const SizedBox(height: 14),
-            Text(
-              'Batas Percobaan',
-              style: body(13, weight: FontWeight.w800),
-            ),
+            Text('Batas Percobaan', style: body(13, weight: FontWeight.w800)),
             const SizedBox(height: 7),
             DropdownButtonFormField<int>(
               initialValue: _attemptLimit,
@@ -820,10 +808,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
             TextFormField(
               controller: _assignmentPointsController,
               keyboardType: TextInputType.number,
-              decoration: _decoration(
-                'Nilai Maksimal',
-                hint: '100',
-              ),
+              decoration: _decoration('Nilai Maksimal', hint: '100'),
               validator: (value) {
                 if (_assessmentType != AssessmentType.assignment) {
                   return null;
@@ -848,18 +833,13 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Tenggat Pengerjaan',
-          style: body(13, weight: FontWeight.w800),
-        ),
+        Text('Tenggat Pengerjaan', style: body(13, weight: FontWeight.w800)),
         const SizedBox(height: 7),
         OutlinedButton.icon(
           onPressed: _selectDueDate,
           icon: const Icon(Icons.calendar_month_outlined),
           label: Text(
-            _dueDate == null
-                ? 'Pilih tanggal tenggat'
-                : _formatDate(_dueDate!),
+            _dueDate == null ? 'Pilih tanggal tenggat' : _formatDate(_dueDate!),
           ),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
@@ -882,6 +862,7 @@ class _CreateAssessmentScreenState extends State<CreateAssessmentScreen> {
       ],
     );
   }
+
   Widget _buildQuestionsSection() {
     return AppCard(
       child: Column(

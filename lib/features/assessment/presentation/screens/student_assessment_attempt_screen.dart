@@ -269,14 +269,14 @@ class _StudentAssessmentAttemptScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Siap Mengumpulkan?',
-                              style: heading(14),
-                            ),
+                            Text('Siap Mengumpulkan?', style: heading(14)),
                             const SizedBox(height: 5),
                             Text(
                               'Periksa kembali jawabanmu sebelum dikumpulkan. Pastikan semua soal sudah dijawab sesuai pemahamanmu.',
-                              style: body(12, color: AppColors.textSecondary).copyWith(height: 1.5),
+                              style: body(
+                                12,
+                                color: AppColors.textSecondary,
+                              ).copyWith(height: 1.5),
                             ),
                           ],
                         ),
@@ -376,10 +376,7 @@ class _StudentAssessmentAttemptScreenState
                     ),
                     child: Text(
                       'TUGAS PENGUMPULAN',
-                      style: body(
-                        9,
-                        color: Colors.white,
-                      ).copyWith(
+                      style: body(9, color: Colors.white).copyWith(
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
                       ),
@@ -390,10 +387,10 @@ class _StudentAssessmentAttemptScreenState
               const SizedBox(height: 14),
               Text(
                 item.title,
-                style: heading(21, color: Colors.white).copyWith(
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                ),
+                style: heading(
+                  21,
+                  color: Colors.white,
+                ).copyWith(fontWeight: FontWeight.w700, height: 1.25),
               ),
               if (item.description.trim().isNotEmpty) ...[
                 const SizedBox(height: 7),
@@ -416,10 +413,7 @@ class _StudentAssessmentAttemptScreenState
                     Icons.stars_outlined,
                     '${item.assignmentPoints} poin',
                   ),
-                  _assignmentHeaderInfo(
-                    Icons.event_outlined,
-                    dueDateLabel,
-                  ),
+                  _assignmentHeaderInfo(Icons.event_outlined, dueDateLabel),
                 ],
               ),
             ],
@@ -473,10 +467,7 @@ class _StudentAssessmentAttemptScreenState
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Ketik jawaban tugas di sini...',
-                  hintStyle: body(
-                    12,
-                    color: AppColors.textSecondary,
-                  ),
+                  hintStyle: body(12, color: AppColors.textSecondary),
                   contentPadding: const EdgeInsets.all(16),
                   filled: true,
                   fillColor: AppColors.bg,
@@ -540,10 +531,7 @@ class _StudentAssessmentAttemptScreenState
             children: [
               Row(
                 children: [
-                  const Icon(
-                    Icons.attach_file,
-                    color: AppColors.primary,
-                  ),
+                  const Icon(Icons.attach_file, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text('Lampiran Jawaban', style: heading(15))),
                   Text(
@@ -589,10 +577,7 @@ class _StudentAssessmentAttemptScreenState
               const SizedBox(height: 8),
               Text(
                 'Format: PDF, DOC, DOCX, PPT, PPTX, JPG, PNG, GIF, MP4, MOV, AVI.',
-                style: body(
-                  10,
-                  color: AppColors.textSecondary,
-                ),
+                style: body(10, color: AppColors.textSecondary),
               ),
               if (_assignmentFiles.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -631,10 +616,7 @@ class _StudentAssessmentAttemptScreenState
                                   file.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: body(
-                                    12,
-                                    weight: FontWeight.w700,
-                                  ),
+                                  style: body(12, weight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
@@ -728,10 +710,7 @@ class _StudentAssessmentAttemptScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Siap Mengumpulkan Tugas?',
-                            style: heading(14),
-                          ),
+                          Text('Siap Mengumpulkan Tugas?', style: heading(14)),
                           const SizedBox(height: 4),
                           Text(
                             'Periksa kembali jawaban dan lampiran sebelum '
@@ -767,9 +746,10 @@ class _StudentAssessmentAttemptScreenState
                       : const Icon(Icons.send_rounded, size: 19),
                   label: Text(
                     _isSubmitting ? 'Mengumpulkan...' : 'Kumpulkan Tugas',
-                    style: body(13, color: Colors.white).copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: body(
+                      13,
+                      color: Colors.white,
+                    ).copyWith(fontWeight: FontWeight.w700),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -934,47 +914,45 @@ class _StudentAssessmentAttemptScreenState
     final responseText = _assignmentResponseController.text.trim();
 
     if (responseText.isEmpty && _assignmentFiles.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF9A6700),
-            elevation: 3,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  color: Colors.white,
-                  size: 21,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Isi jawaban atau tambahkan minimal satu lampiran.',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                    ),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF9A6700),
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          content: Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.white,
+                size: 21,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Isi jawaban atau tambahkan minimal satu lampiran.',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
+        ),
+      );
       return;
     }
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titlePadding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -993,12 +971,7 @@ class _StudentAssessmentAttemptScreenState
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Kumpulkan Tugas?',
-                style: heading(17),
-              ),
-            ),
+            Expanded(child: Text('Kumpulkan Tugas?', style: heading(17))),
           ],
         ),
         content: Column(
@@ -1027,12 +1000,7 @@ class _StudentAssessmentAttemptScreenState
                         color: AppColors.primary,
                       ),
                       const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          'Jawaban teks',
-                          style: body(12),
-                        ),
-                      ),
+                      Expanded(child: Text('Jawaban teks', style: body(12))),
                       Text(
                         responseText.isEmpty ? 'Belum diisi' : 'Sudah diisi',
                         style: body(
@@ -1055,12 +1023,7 @@ class _StudentAssessmentAttemptScreenState
                         color: AppColors.primary,
                       ),
                       const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          'Lampiran',
-                          style: body(12),
-                        ),
-                      ),
+                      Expanded(child: Text('Lampiran', style: body(12))),
                       Text(
                         '${_assignmentFiles.length} file',
                         style: body(
@@ -1230,6 +1193,7 @@ class _StudentAssessmentAttemptScreenState
       );
     }
   }
+
   Widget _buildTimer() {
     final hours = _remainingSeconds ~/ 3600;
     final minutes = ((_remainingSeconds % 3600) ~/ 60).toString().padLeft(
@@ -1257,21 +1221,14 @@ class _StudentAssessmentAttemptScreenState
               color: timerColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              Icons.timer_outlined,
-              color: timerColor,
-              size: 23,
-            ),
+            child: Icon(Icons.timer_outlined, color: timerColor, size: 23),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Sisa Waktu',
-                  style: heading(13),
-                ),
+                Text('Sisa Waktu', style: heading(13)),
                 const SizedBox(height: 3),
                 Text(
                   'Waktu pengerjaan Assessment',
@@ -1281,26 +1238,19 @@ class _StudentAssessmentAttemptScreenState
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 9,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
             decoration: BoxDecoration(
               color: timerColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: timerColor.withValues(alpha: 0.18),
-              ),
+              border: Border.all(color: timerColor.withValues(alpha: 0.18)),
             ),
-            child: Text(
-              timerText,
-              style: heading(19, color: timerColor),
-            ),
+            child: Text(timerText, style: heading(19, color: timerColor)),
           ),
         ],
       ),
     );
   }
+
   Widget _buildHeader(AssessmentItem item) {
     return Container(
       width: double.infinity,
@@ -1352,10 +1302,7 @@ class _StudentAssessmentAttemptScreenState
                   style: body(
                     9,
                     color: Colors.white,
-                  ).copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                  ),
+                  ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6),
                 ),
               ),
             ],
@@ -1401,9 +1348,7 @@ class _StudentAssessmentAttemptScreenState
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: _headerInfo(icon, label),
     );
@@ -1452,10 +1397,7 @@ class _StudentAssessmentAttemptScreenState
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        'Progres pengerjaan',
-                        style: heading(14),
-                      ),
+                      child: Text('Progres pengerjaan', style: heading(14)),
                     ),
                   ],
                 ),
@@ -1605,12 +1547,7 @@ class _StudentAssessmentAttemptScreenState
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Navigasi Soal',
-                        style: heading(14),
-                      ),
-                    ),
+                    Expanded(child: Text('Navigasi Soal', style: heading(14))),
                   ],
                 ),
               ),
@@ -1667,8 +1604,8 @@ class _StudentAssessmentAttemptScreenState
                           color: isActive
                               ? const Color(0xFFFFB547)
                               : isAnswered
-                                  ? AppColors.primary
-                                  : AppColors.border,
+                              ? AppColors.primary
+                              : AppColors.border,
                           width: isActive ? 2 : 1,
                         ),
                       ),
@@ -1784,17 +1721,11 @@ class _StudentAssessmentAttemptScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Petunjuk pengerjaan',
-                      style: heading(14),
-                    ),
+                    Text('Petunjuk pengerjaan', style: heading(14)),
                     const SizedBox(height: 2),
                     Text(
                       'Baca sebelum menjawab soal',
-                      style: body(
-                        10,
-                        color: AppColors.textSecondary,
-                      ),
+                      style: body(10, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -1812,10 +1743,7 @@ class _StudentAssessmentAttemptScreenState
                 color: AppColors.primary.withValues(alpha: 0.10),
               ),
             ),
-            child: Text(
-              instruction,
-              style: body(13),
-            ),
+            child: Text(instruction, style: body(13)),
           ),
         ],
       ),
@@ -1848,10 +1776,7 @@ class _StudentAssessmentAttemptScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Lampiran Assessment',
-                      style: heading(14),
-                    ),
+                    Text('Lampiran Assessment', style: heading(14)),
                     const SizedBox(height: 2),
                     Text(
                       'File pendukung pengerjaan',
@@ -1972,6 +1897,7 @@ class _StudentAssessmentAttemptScreenState
       ),
     );
   }
+
   Widget _buildNoQuestions() {
     return const AppCard(
       child: Column(
@@ -2040,10 +1966,7 @@ class _StudentAssessmentAttemptScreenState
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 7,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
                   color: AppColors.accent.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(8),
@@ -2104,10 +2027,10 @@ class _StudentAssessmentAttemptScreenState
                 const SizedBox(height: 11),
                 Text(
                   question.prompt,
-                  style: body(14, weight: FontWeight.w600).copyWith(
-                    height: 1.55,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: body(
+                    14,
+                    weight: FontWeight.w600,
+                  ).copyWith(height: 1.55, color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -2123,7 +2046,9 @@ class _StudentAssessmentAttemptScreenState
               child: Material(
                 color: Colors.transparent,
                 child: Column(
-                  children: List.generate(question.options.length, (optionIndex) {
+                  children: List.generate(question.options.length, (
+                    optionIndex,
+                  ) {
                     final option = question.options[optionIndex];
                     final isSelected =
                         _selectedOptions[question.id] == optionIndex;
@@ -2215,7 +2140,11 @@ class _StudentAssessmentAttemptScreenState
                   ),
                   child: Text(
                     '${_essayControllers[question.id]!.text.length} karakter',
-                    style: body(10, color: AppColors.primary, weight: FontWeight.w600),
+                    style: body(
+                      10,
+                      color: AppColors.primary,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -2235,7 +2164,14 @@ class _StudentAssessmentAttemptScreenState
             ? null
             : _confirmSubmission,
         icon: const Icon(Icons.send_rounded, size: 19),
-        label: const Text('Kumpulkan Jawaban', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+        label: const Text(
+          'Kumpulkan Jawaban',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+          ),
+        ),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           shape: RoundedRectangleBorder(
@@ -2292,9 +2228,7 @@ class _StudentAssessmentAttemptScreenState
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -2358,10 +2292,7 @@ class _StudentAssessmentAttemptScreenState
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 11,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               textStyle: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -2484,28 +2415,3 @@ class _StudentAssessmentAttemptScreenState
     }
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

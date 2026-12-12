@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -59,6 +59,7 @@ class _TeacherAssessmentListScreenState
       return matchesQuery && matchesFilter && matchesType;
     }).toList();
   }
+
   int _count(AssessmentStatus status) =>
       _items.where((item) => item.status == status).length;
 
@@ -134,9 +135,7 @@ class _TeacherAssessmentListScreenState
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: const Icon(
               Icons.quiz_outlined,
@@ -145,19 +144,13 @@ class _TeacherAssessmentListScreenState
             ),
           ),
           const SizedBox(height: 17),
-          Text(
-            'Kelola Assessment',
-            style: heading(23, color: Colors.white),
-          ),
+          Text('Kelola Assessment', style: heading(23, color: Colors.white)),
           const SizedBox(height: 7),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 340),
             child: Text(
               'Kelola ujian, kuis, dan tugas pengumpulan dalam satu tempat.',
-              style: body(
-                13,
-                color: Colors.white.withValues(alpha: 0.92),
-              ),
+              style: body(13, color: Colors.white.withValues(alpha: 0.92)),
             ),
           ),
           const SizedBox(height: 18),
@@ -232,10 +225,7 @@ class _TeacherAssessmentListScreenState
       decoration: InputDecoration(
         hintText: 'Cari judul atau instruksi Assessment...',
         hintStyle: body(12.5, color: AppColors.textSecondary),
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          color: AppColors.primary,
-        ),
+        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
         suffixIcon: _searchController.text.isEmpty
             ? null
             : IconButton(
@@ -286,14 +276,8 @@ class _TeacherAssessmentListScreenState
               onSelected: (_) => setState(() => _filter = entry.$1),
               selectedColor: AppColors.primary.withValues(alpha: 0.12),
               backgroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              visualDensity: const VisualDensity(
-                horizontal: -1,
-                vertical: -1,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
               side: BorderSide(
                 color: selected ? AppColors.primary : AppColors.border,
               ),
@@ -332,32 +316,25 @@ class _TeacherAssessmentListScreenState
               label: Text(entry.$2),
               selected: selected,
               onSelected: (_) => setState(() => _typeFilter = entry.$1),
-              selectedColor:
-                  entry.$1 == _AssessmentTypeFilter.assignment
+              selectedColor: entry.$1 == _AssessmentTypeFilter.assignment
                   ? AppColors.accent.withValues(alpha: 0.16)
                   : AppColors.primary.withValues(alpha: 0.12),
               backgroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              visualDensity: const VisualDensity(
-                horizontal: -1,
-                vertical: -1,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
               side: BorderSide(
                 color: selected
                     ? entry.$1 == _AssessmentTypeFilter.assignment
-                        ? AppColors.accent
-                        : AppColors.primary
+                          ? AppColors.accent
+                          : AppColors.primary
                     : AppColors.border,
               ),
               labelStyle: body(
                 12,
                 color: selected
                     ? entry.$1 == _AssessmentTypeFilter.assignment
-                        ? AppColors.accent
-                        : AppColors.primary
+                          ? AppColors.accent
+                          : AppColors.primary
                     : AppColors.textSecondary,
                 weight: FontWeight.w800,
               ),
@@ -371,6 +348,7 @@ class _TeacherAssessmentListScreenState
       ),
     );
   }
+
   Widget _buildListHeader() {
     return Row(
       children: [
@@ -383,11 +361,7 @@ class _TeacherAssessmentListScreenState
           ),
           child: Text(
             ' item',
-            style: body(
-              11,
-              color: AppColors.primary,
-              weight: FontWeight.w800,
-            ),
+            style: body(11, color: AppColors.primary, weight: FontWeight.w800),
           ),
         ),
       ],
@@ -444,12 +418,8 @@ class _TeacherAssessmentListScreenState
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    isQuiz
-                        ? Icons.quiz_outlined
-                        : Icons.upload_file_outlined,
-                    color: isQuiz
-                        ? AppColors.primary
-                        : AppColors.accent,
+                    isQuiz ? Icons.quiz_outlined : Icons.upload_file_outlined,
+                    color: isQuiz ? AppColors.primary : AppColors.accent,
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -617,10 +587,7 @@ class _TeacherAssessmentListScreenState
                   onPressed: () => context.push(
                     RouteNames.classAssessmentDetail(widget.classId, item.id),
                   ),
-                  icon: const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                  ),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                   label: Text(
                     'Lihat Detail',
                     style: body(
@@ -645,6 +612,7 @@ class _TeacherAssessmentListScreenState
       ),
     );
   }
+
   Widget _buildEmptyState() {
     final hasSearch = _searchController.text.trim().isNotEmpty;
     final hasFilter =
@@ -684,11 +652,7 @@ class _TeacherAssessmentListScreenState
               ),
             ),
             const SizedBox(height: 15),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: heading(16),
-            ),
+            Text(title, textAlign: TextAlign.center, style: heading(16)),
             const SizedBox(height: 6),
             Text(
               description,
@@ -714,6 +678,7 @@ class _TeacherAssessmentListScreenState
       ),
     );
   }
+
   (String, Color) _statusInfo(AssessmentStatus status) {
     return switch (status) {
       AssessmentStatus.published => ('Aktif', AppColors.success),
@@ -765,7 +730,11 @@ class _StatisticCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: body(10, color: AppColors.textSecondary, weight: FontWeight.w600),
+            style: body(
+              10,
+              color: AppColors.textSecondary,
+              weight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -806,11 +775,7 @@ class _InfoItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 15,
-          color: AppColors.primary.withValues(alpha: 0.85),
-        ),
+        Icon(icon, size: 15, color: AppColors.primary.withValues(alpha: 0.85)),
         const SizedBox(width: 6),
         Text(
           label,
@@ -824,11 +789,3 @@ class _InfoItem extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-

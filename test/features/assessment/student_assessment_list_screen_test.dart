@@ -140,7 +140,7 @@ void main() {
       (tester) async {
         await pumpScreen(tester);
 
-        final completedFilter = find.text('Selesai').at(1);
+        final completedFilter = find.text('Selesai').first;
 
         await tester.ensureVisible(completedFilter);
         await tester.pumpAndSettle();

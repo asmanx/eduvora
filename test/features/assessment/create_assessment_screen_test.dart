@@ -90,7 +90,7 @@ void main() {
 
       expect(find.text('Buat Assessment Baru'), findsOneWidget);
       expect(find.text('Informasi Assessment'), findsOneWidget);
-      expect(find.text('Pengaturan Assessment'), findsOneWidget);
+      expect(find.text('Pengaturan Kuis'), findsOneWidget);
       expect(find.text('Daftar Soal'), findsOneWidget);
       expect(find.text('Belum ada soal'), findsOneWidget);
       expect(find.text('Tambah Soal'), findsOneWidget);

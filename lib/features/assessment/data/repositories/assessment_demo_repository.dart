@@ -1,4 +1,4 @@
-﻿import '../models/assessment_item.dart';
+import '../models/assessment_item.dart';
 
 class AssessmentDemoRepository {
   AssessmentDemoRepository._();
@@ -147,8 +147,7 @@ class AssessmentDemoRepository {
     AssessmentItem(
       id: 'assignment-001',
       title: 'Tugas Praktik Pemrograman Web',
-      description:
-          'Implementasi halaman web sederhana menggunakan HTML, CSS, dan JavaScript.',
+      description: 'Implementasi halaman web sederhana menggunakan HTML, CSS, dan JavaScript.',
       questionCount: 0,
       durationMinutes: 0,
       participantCount: 32,
@@ -253,4 +252,3 @@ class AssessmentDemoRepository {
     return true;
   }
 }
-

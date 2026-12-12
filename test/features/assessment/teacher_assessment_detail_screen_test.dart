@@ -5,6 +5,19 @@ import 'package:eduvora/features/assessment/presentation/screens/teacher_assessm
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:eduvora/core/network/api_client.dart';
+import 'package:eduvora/features/auth/data/repositories/auth_repository.dart';
+import 'package:eduvora/features/auth/presentation/auth_controller.dart';
+import 'package:eduvora/features/auth/presentation/auth_scope.dart';
+import 'package:eduvora/features/classes/data/repositories/class_repository.dart';
+import 'package:eduvora/features/classes/presentation/classes_controller.dart';
+import 'package:eduvora/features/classes/presentation/classes_scope.dart';
+
 AssessmentItem _createAssessment({
   required String id,
   required String classId,
@@ -60,11 +73,78 @@ void main() {
   });
 
   Future<void> pumpScreen(WidgetTester tester, {String? assessmentId}) async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/auth/login') {
+        return http.Response(
+          jsonEncode({
+            'token': 'teacher-test-token',
+            'user': {
+              'username': 'teacher_test',
+              'displayName': 'Guru Pengujian',
+              'role': 'guru',
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      if (request.url.path == '/api/classes/$classId') {
+        return http.Response(
+          jsonEncode({
+            'class': {
+              'id': classId,
+              'name': 'Kelas Pengujian',
+              'description': 'Kelas untuk pengujian assessment.',
+              'teacherName': 'Guru Pengujian',
+              'memberCount': 20,
+              'joinCode': 'TEST01',
+            },
+            'students': [],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      return http.Response(
+        jsonEncode({
+          'code': 'NOT_FOUND',
+          'message': 'Endpoint tidak ditemukan.',
+        }),
+        404,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final api = ApiClient(client: client, baseUrl: 'https://example.test');
+
+    final auth = AuthController(repository: AuthRepository(api: api));
+
+    await auth.login(username: 'teacher_test', password: 'Password123!');
+
+    final classes = ClassesController(
+      repository: ClassRepository(api: api),
+      auth: auth,
+    );
+
+    addTearDown(() {
+      classes.dispose();
+      auth.dispose();
+      client.close();
+    });
+
     await tester.pumpWidget(
       MaterialApp(
-        home: TeacherAssessmentDetailScreen(
-          classId: classId,
-          assessmentId: assessmentId ?? assessment.id,
+        home: AuthScope(
+          controller: auth,
+          child: ClassesScope(
+            controller: classes,
+            child: TeacherAssessmentDetailScreen(
+              classId: classId,
+              assessmentId: assessmentId ?? assessment.id,
+            ),
+          ),
         ),
       ),
     );

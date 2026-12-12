@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
@@ -272,10 +272,7 @@ class _AssignmentResultContent extends StatelessWidget {
                               Text(
                                 '${attachment.extension.toUpperCase()} • '
                                 '${(attachment.sizeBytes / 1024).toStringAsFixed(1)} KB',
-                                style: body(
-                                  11,
-                                  color: AppColors.textSecondary,
-                                ),
+                                style: body(11, color: AppColors.textSecondary),
                               ),
                             ],
                           ),
@@ -298,9 +295,7 @@ class _AssignmentResultContent extends StatelessWidget {
                     isGraded
                         ? Icons.verified_rounded
                         : Icons.hourglass_top_rounded,
-                    color: isGraded
-                        ? AppColors.success
-                        : AppColors.accent,
+                    color: isGraded ? AppColors.success : AppColors.accent,
                     size: 21,
                   ),
                   const SizedBox(width: 9),
@@ -338,10 +333,7 @@ class _AssignmentResultContent extends StatelessWidget {
                   const Divider(height: 26),
                   Text('Umpan balik guru', style: heading(13)),
                   const SizedBox(height: 8),
-                  Text(
-                    submission.assignmentFeedback,
-                    style: body(13),
-                  ),
+                  Text(submission.assignmentFeedback, style: body(13)),
                 ],
               ] else
                 Text(
@@ -357,6 +349,7 @@ class _AssignmentResultContent extends StatelessWidget {
     );
   }
 }
+
 class _ScoreCard extends StatelessWidget {
   const _ScoreCard({required this.assessment, required this.submission});
 
@@ -642,4 +635,3 @@ class _PendingGradingCard extends StatelessWidget {
     );
   }
 }
-

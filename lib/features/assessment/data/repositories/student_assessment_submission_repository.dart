@@ -1,4 +1,4 @@
-﻿import '../models/assessment_item.dart';
+import '../models/assessment_item.dart';
 import '../models/student_assessment_submission.dart';
 
 class StudentAssessmentSubmissionRepository {
@@ -133,6 +133,7 @@ class StudentAssessmentSubmissionRepository {
 
     return updatedSubmission;
   }
+
   static StudentAssessmentSubmission submitAssignment({
     required AssessmentItem assessment,
     required String studentUsername,
@@ -155,9 +156,7 @@ class StudentAssessmentSubmissionRepository {
     final normalizedResponse = responseText.trim();
 
     if (normalizedResponse.isEmpty && attachments.isEmpty) {
-      throw ArgumentError(
-        'Isi jawaban atau tambahkan minimal satu lampiran.',
-      );
+      throw ArgumentError('Isi jawaban atau tambahkan minimal satu lampiran.');
     }
 
     final key = _submissionKey(assessment.id, normalizedUsername);
@@ -190,6 +189,7 @@ class StudentAssessmentSubmissionRepository {
 
     return submission;
   }
+
   static StudentAssessmentSubmission submit({
     required AssessmentItem assessment,
     required String studentUsername,
@@ -326,5 +326,3 @@ class StudentAssessmentSubmissionRepository {
     return submission;
   }
 }
-
-

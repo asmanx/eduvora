@@ -169,9 +169,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
 
     final score = int.tryParse(_assignmentScoreController.text.trim());
 
-    if (score == null ||
-        score < 0 ||
-        score > assessment.assignmentPoints) {
+    if (score == null || score < 0 || score > assessment.assignmentPoints) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -188,11 +186,11 @@ class _TeacherAssessmentSubmissionDetailScreenState
     try {
       final updatedSubmission =
           StudentAssessmentSubmissionRepository.gradeAssignment(
-        assessment: assessment,
-        studentUsername: submission.studentUsername,
-        score: score,
-        feedback: _assignmentFeedbackController.text,
-      );
+            assessment: assessment,
+            studentUsername: submission.studentUsername,
+            score: score,
+            feedback: _assignmentFeedbackController.text,
+          );
 
       if (!mounted) return;
 
@@ -202,9 +200,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Penilaian tugas berhasil disimpan.'),
-        ),
+        const SnackBar(content: Text('Penilaian tugas berhasil disimpan.')),
       );
 
       Navigator.of(context).pop(true);
@@ -262,9 +258,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(
-                child: Text('Lampiran Siswa', style: heading(17)),
-              ),
+              Expanded(child: Text('Lampiran Siswa', style: heading(17))),
               Text(
                 '${attachments.length} file',
                 style: body(11, color: AppColors.textSecondary),
@@ -309,10 +303,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
                         Text(
                           '${attachment.extension.toUpperCase()} • '
                           '${(attachment.sizeBytes / 1024).toStringAsFixed(1)} KB',
-                          style: body(
-                            10,
-                            color: AppColors.textSecondary,
-                          ),
+                          style: body(10, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -343,9 +334,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
                 TextField(
                   controller: _assignmentScoreController,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
                     hintText: 'Masukkan nilai siswa',
                     suffixText: '/ ${assessment.assignmentPoints}',
@@ -394,9 +383,7 @@ class _TeacherAssessmentSubmissionDetailScreenState
                       ),
                     )
                   : const Icon(Icons.save_rounded),
-              label: Text(
-                _isSaving ? 'Menyimpan...' : 'Simpan Penilaian',
-              ),
+              label: Text(_isSaving ? 'Menyimpan...' : 'Simpan Penilaian'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -504,13 +491,11 @@ class _StudentSubmissionHeader extends StatelessWidget {
     final remaining = submission.essayPendingCount;
     final statusText = assessment.isAssignment
         ? (submission.assignmentGraded
-            ? 'Tugas sudah dinilai'
-            : 'Menunggu penilaian tugas')
+              ? 'Tugas sudah dinilai'
+              : 'Menunggu penilaian tugas')
         : '$remaining jawaban esai menunggu penilaian';
     final statusColor = assessment.isAssignment
-        ? (submission.assignmentGraded
-            ? AppColors.success
-            : AppColors.accent)
+        ? (submission.assignmentGraded ? AppColors.success : AppColors.accent)
         : (remaining > 0 ? AppColors.accent : AppColors.success);
 
     return AppCard(
@@ -572,11 +557,7 @@ class _StudentSubmissionHeader extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             statusText,
-            style: body(
-              11,
-              color: statusColor,
-              weight: FontWeight.w700,
-            ),
+            style: body(11, color: statusColor, weight: FontWeight.w700),
           ),
         ],
       ),
@@ -695,4 +676,3 @@ class _EssayGradingCard extends StatelessWidget {
     );
   }
 }
-

@@ -8,9 +8,8 @@ import '../data/models/auth_session.dart';
 import '../data/models/user_role.dart';
 import '../data/repositories/auth_repository.dart';
 
-enum AuthStatus { checking, authenticated, unauthenticated }
+enum AuthStatus { checking, authenticated, unauthenticated, restoreFailed }
 
-/// Status login aplikasi. Didengarkan oleh router untuk mengatur halaman.
 class AuthController extends ChangeNotifier {
   AuthController({
     required AuthRepository repository,
@@ -24,30 +23,56 @@ class AuthController extends ChangeNotifier {
   AuthStatus _status = AuthStatus.checking;
   AuthSession? _session;
 
+  Uint8List? _avatarBytes;
+  bool _avatarLoading = false;
+  bool _avatarLoaded = false;
+
   AuthStatus get status => _status;
   AuthSession? get session => _session;
+  Uint8List? get avatarBytes => _avatarBytes;
+  bool get isAvatarLoading => _avatarLoading;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
-  /// Dipanggil sekali saat aplikasi dibuka: memulihkan sesi lewat /api/auth/me.
+  bool _isRestoring = false;
+
   Future<void> restore() async {
+    if (_isRestoring) return;
+
+    _isRestoring = true;
+    _status = AuthStatus.checking;
+    notifyListeners();
+
     try {
       final token = await _tokenStorage.readToken();
-      if (token != null) {
-        final session = await _repository.me(token);
-        _session = session;
-        _status = AuthStatus.authenticated;
-        notifyListeners();
+
+      if (token == null) {
+        _session = null;
+        _status = AuthStatus.unauthenticated;
         return;
       }
+
+      final session = await _repository.me(token);
+      _session = session;
+      _avatarBytes = null;
+      _avatarLoaded = false;
+      _status = AuthStatus.authenticated;
     } on ApiException catch (e) {
-      // Token ditolak server: buang. Masalah jaringan: token dipertahankan
-      // agar sesi bisa dipulihkan pada pembukaan berikutnya.
-      if (e.isInvalidToken) await _safeDeleteToken();
+      if (e.isInvalidToken) {
+        await _safeDeleteToken();
+        _session = null;
+        _status = AuthStatus.unauthenticated;
+      } else {
+        // Token dipertahankan jika server atau jaringan bermasalah.
+        _status = AuthStatus.restoreFailed;
+      }
     } catch (_) {
-      // Penyimpanan tidak bisa dibaca: anggap belum login.
+      // Termasuk kegagalan membaca penyimpanan.
+      // Jangan menghapus token karena penyebabnya belum diketahui.
+      _status = AuthStatus.restoreFailed;
+    } finally {
+      _isRestoring = false;
+      notifyListeners();
     }
-    _status = AuthStatus.unauthenticated;
-    notifyListeners();
   }
 
   Future<void> login({
@@ -65,20 +90,123 @@ class AuthController extends ChangeNotifier {
     required String displayName,
     required String username,
     required String password,
-    required UserRole role,
   }) async {
     final session = await _repository.register(
       displayName: displayName,
       username: username,
       password: password,
-      role: role,
     );
     await _start(session);
+  }
+
+  Future<void> updateProfile({
+    required String displayName,
+    required String username,
+  }) async {
+    final currentSession = _session;
+
+    if (currentSession == null) {
+      throw const ApiException(
+        code: 'UNAUTHENTICATED',
+        message: 'Sesi login tidak ditemukan. Silakan login kembali.',
+      );
+    }
+
+    final updatedSession = await _repository.updateProfile(
+      token: currentSession.token,
+      displayName: displayName,
+      username: username,
+    );
+
+    _session = updatedSession;
+    notifyListeners();
+  }
+
+  /// Mengambil foto profil jika tersedia dan belum di-cache.
+  Future<void> loadAvatar() async {
+    final currentSession = _session;
+
+    if (currentSession == null ||
+        currentSession.role != UserRole.student ||
+        !currentSession.hasAvatar ||
+        _avatarLoaded ||
+        _avatarLoading) {
+      return;
+    }
+
+    _avatarLoading = true;
+    notifyListeners();
+
+    try {
+      _avatarBytes = await _repository.getAvatar(currentSession.token);
+    } catch (_) {
+      // Kegagalan memuat foto tidak mengganggu halaman profil.
+    } finally {
+      _avatarLoading = false;
+      _avatarLoaded = true;
+      notifyListeners();
+    }
+  }
+
+  /// Mengunggah foto profil siswa dan memperbarui cache.
+  Future<void> uploadAvatar({
+    required String name,
+    required Uint8List bytes,
+  }) async {
+    final currentSession = _session;
+
+    if (currentSession == null) {
+      throw const ApiException(
+        code: 'UNAUTHENTICATED',
+        message: 'Sesi login tidak ditemukan. Silakan login kembali.',
+      );
+    }
+
+    if (currentSession.role != UserRole.student) {
+      throw const ApiException(
+        code: 'FORBIDDEN',
+        message: 'Fitur foto profil hanya tersedia untuk siswa.',
+      );
+    }
+
+    final updatedSession = await _repository.uploadAvatar(
+      token: currentSession.token,
+      name: name,
+      bytes: bytes,
+    );
+
+    _session = updatedSession;
+    _avatarBytes = bytes;
+    _avatarLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final currentSession = _session;
+
+    if (currentSession == null) {
+      throw const ApiException(
+        code: 'UNAUTHENTICATED',
+        message: 'Sesi login tidak ditemukan. Silakan login kembali.',
+      );
+    }
+
+    await _repository.changePassword(
+      token: currentSession.token,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
   }
 
   Future<void> signOut() async {
     await _safeDeleteToken();
     _session = null;
+    _avatarBytes = null;
+    _avatarLoaded = false;
+    _avatarLoading = false;
     _status = AuthStatus.unauthenticated;
     notifyListeners();
   }
@@ -87,9 +215,13 @@ class AuthController extends ChangeNotifier {
     try {
       await _tokenStorage.saveToken(session.token);
     } catch (_) {
-      // Sesi tetap berjalan di memori walau token gagal disimpan.
+      // Sesi tetap berjalan di memori.
     }
+
     _session = session;
+    _avatarBytes = null;
+    _avatarLoaded = false;
+    _avatarLoading = false;
     _status = AuthStatus.authenticated;
     notifyListeners();
   }

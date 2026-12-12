@@ -54,7 +54,8 @@ GoRouter createAppRouter(
     redirect: (context, state) {
       final path = state.uri.path;
 
-      if (auth.status == AuthStatus.checking) {
+      if (auth.status == AuthStatus.checking ||
+          auth.status == AuthStatus.restoreFailed) {
         return path == RouteNames.splash ? null : RouteNames.splash;
       }
 

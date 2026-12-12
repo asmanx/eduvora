@@ -1,4 +1,4 @@
-﻿import 'package:eduvora/features/assessment/data/models/assessment_item.dart';
+import 'package:eduvora/features/assessment/data/models/assessment_item.dart';
 import 'package:eduvora/features/assessment/data/repositories/assessment_demo_repository.dart';
 import 'package:eduvora/features/assessment/data/repositories/student_assessment_submission_repository.dart';
 import 'package:eduvora/features/assessment/presentation/screens/student_assessment_attempt_screen.dart';
@@ -68,19 +68,16 @@ void main() {
     classId = 'class-$prefix';
     studentUsername = 'student-$prefix';
 
-    assessment = _createAssessment(
-      id: 'assessment-$prefix',
-      classId: classId,
-    );
+    assessment = _createAssessment(id: 'assessment-$prefix', classId: classId);
 
     AssessmentDemoRepository.addAssessment(assessment);
   });
 
-  Future<void> pumpScreen(WidgetTester tester, {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
     String? assessmentId,
     String? screenClassId,
   }) async {
-
     await tester.pumpWidget(
       MaterialApp(
         home: StudentAssessmentAttemptScreen(
@@ -95,10 +92,7 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> reveal(
-    WidgetTester tester,
-    Finder finder,
-  ) async {
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
     await tester.pump();
   }
@@ -110,7 +104,7 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.text(assessment.title), findsOneWidget);
-      expect(find.text('Sisa waktu pengerjaan'), findsOneWidget);
+      expect(find.text('Sisa Waktu'), findsOneWidget);
       expect(find.text('Daftar Soal'), findsOneWidget);
       expect(find.text(assessment.instruction), findsOneWidget);
       expect(find.text('Materi Pendukung.pdf'), findsOneWidget);
@@ -140,10 +134,7 @@ void main() {
     testWidgets('menolak membuka Assessment dari kelas yang berbeda', (
       tester,
     ) async {
-      await pumpScreen(
-        tester,
-        screenClassId: 'kelas-lain-$_testCounter',
-      );
+      await pumpScreen(tester, screenClassId: 'kelas-lain-$_testCounter');
 
       expect(
         find.text('Assessment tidak ditemukan atau belum diterbitkan.'),
@@ -220,9 +211,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text(
-          'Semua soal sudah dijawab. Kumpulkan jawaban sekarang?',
-        ),
+        find.text('Semua soal sudah dijawab. Kumpulkan jawaban sekarang?'),
         findsOneWidget,
       );
 
@@ -230,11 +219,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final submission =
-          StudentAssessmentSubmissionRepository.getSubmission(
-            assessment.id,
-            studentUsername,
-          );
+      final submission = StudentAssessmentSubmissionRepository.getSubmission(
+        assessment.id,
+        studentUsername,
+      );
 
       expect(submission, isNotNull);
       expect(submission!.studentName, 'Siswa Widget Test');
@@ -251,4 +239,3 @@ void main() {
     });
   });
 }
-
