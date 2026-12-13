@@ -5,7 +5,7 @@ import '../../../../core/errors/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../shared/widgets/app_text_field.dart';
-import '../../../auth/data/models/user_role.dart';
+
 import '../../../auth/presentation/auth_scope.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -23,10 +23,7 @@ class ProfileScreen extends StatelessWidget {
       );
     }
 
-    final isStudent = session.role == UserRole.student;
-
-    if (isStudent &&
-        session.hasAvatar &&
+    if (session.hasAvatar &&
         auth.avatarBytes == null &&
         !auth.isAvatarLoading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -70,9 +67,7 @@ class ProfileScreen extends StatelessWidget {
                           avatarImage: auth.avatarBytes == null
                               ? null
                               : MemoryImage(auth.avatarBytes!),
-                          onChangeAvatar: isStudent
-                              ? () => _pickAvatar(context)
-                              : null,
+                          onChangeAvatar: () => _pickAvatar(context),
                         ),
                         const SizedBox(height: 28),
                         if (isWide)
@@ -91,7 +86,6 @@ class ProfileScreen extends StatelessWidget {
                               Expanded(
                                 flex: 2,
                                 child: _AccountAction(
-                                  isStudent: isStudent,
                                   onEditProfile: () =>
                                       _showEditProfileDialog(context),
                                   onChangePassword: () =>
@@ -112,7 +106,6 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 20),
                               _AccountAction(
-                                isStudent: isStudent,
                                 onEditProfile: () =>
                                     _showEditProfileDialog(context),
                                 onChangePassword: () =>
@@ -881,13 +874,11 @@ class _AccountInfoRow extends StatelessWidget {
 
 class _AccountAction extends StatelessWidget {
   const _AccountAction({
-    required this.isStudent,
     required this.onEditProfile,
     required this.onChangePassword,
     required this.onSignOut,
   });
 
-  final bool isStudent;
   final VoidCallback onEditProfile;
   final VoidCallback onChangePassword;
   final VoidCallback onSignOut;
@@ -911,7 +902,7 @@ class _AccountAction extends StatelessWidget {
             'Kelola informasi dan sesi akun Eduvora.',
             style: body(12, color: AppColors.textSecondary),
           ),
-          if (isStudent) ...[
+          ...[
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,

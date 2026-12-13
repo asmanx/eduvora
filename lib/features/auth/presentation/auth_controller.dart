@@ -124,12 +124,11 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Mengambil foto profil jika tersedia dan belum di-cache.
+  /// Mengambil foto profil akun jika tersedia dan belum di-cache.
   Future<void> loadAvatar() async {
     final currentSession = _session;
 
     if (currentSession == null ||
-        currentSession.role != UserRole.student ||
         !currentSession.hasAvatar ||
         _avatarLoaded ||
         _avatarLoading) {
@@ -150,7 +149,7 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  /// Mengunggah foto profil siswa dan memperbarui cache.
+  /// Mengunggah foto profil dan memperbarui cache.
   Future<void> uploadAvatar({
     required String name,
     required Uint8List bytes,
@@ -161,13 +160,6 @@ class AuthController extends ChangeNotifier {
       throw const ApiException(
         code: 'UNAUTHENTICATED',
         message: 'Sesi login tidak ditemukan. Silakan login kembali.',
-      );
-    }
-
-    if (currentSession.role != UserRole.student) {
-      throw const ApiException(
-        code: 'FORBIDDEN',
-        message: 'Fitur foto profil hanya tersedia untuk siswa.',
       );
     }
 
