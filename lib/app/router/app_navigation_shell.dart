@@ -40,12 +40,6 @@ class AppNavigationShell extends StatelessWidget {
               label: 'Kelas',
               icon: Icons.class_rounded,
               route: RouteNames.classes,
-              isPrimary: true,
-            ),
-            _NavigationDestination(
-              label: 'Connect',
-              icon: Icons.chat_bubble_rounded,
-              route: RouteNames.messages,
             ),
 
             _NavigationDestination(
@@ -61,15 +55,9 @@ class AppNavigationShell extends StatelessWidget {
               route: RouteNames.home,
             ),
             _NavigationDestination(
-              label: 'Connect',
-              icon: Icons.chat_bubble_rounded,
-              route: RouteNames.messages,
-            ),
-            _NavigationDestination(
-              label: 'Personal Planner',
+              label: 'Planner',
               icon: Icons.event_note_rounded,
               route: RouteNames.personalActivities,
-              isPrimary: true,
             ),
             _NavigationDestination(
               label: 'Jadwal',
@@ -449,55 +437,6 @@ class _MobileNavigationItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = selected ? AppColors.primary : AppColors.textSecondary;
 
-    if (destination.isPrimary) {
-      return InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Transform.translate(
-              offset: const Offset(0, -12),
-              child: Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : AppColors.primarySoft,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  destination.icon,
-                  color: selected ? Colors.white : AppColors.primary,
-                  size: 27,
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(0, -8),
-              child: Text(
-                destination.label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 10,
-                  height: 1.05,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return InkWell(
       onTap: onTap,
       child: Column(
@@ -526,13 +465,11 @@ class _NavigationDestination {
     required this.label,
     required this.icon,
     required this.route,
-    this.isPrimary = false,
   });
 
   final String label;
   final IconData icon;
   final String route;
-  final bool isPrimary;
 }
 
 class _SidebarItem extends StatelessWidget {
@@ -548,17 +485,13 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected || destination.isPrimary
-        ? AppColors.primary
-        : AppColors.textSecondary;
+    final foreground = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: selected
             ? AppColors.primarySoft.withValues(alpha: 0.3)
-            : destination.isPrimary
-            ? AppColors.primarySoft.withValues(alpha: 0.16)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
@@ -568,42 +501,17 @@ class _SidebarItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                if (destination.isPrimary)
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.primarySoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      destination.icon,
-                      color: selected ? Colors.white : AppColors.primary,
-                      size: 22,
-                    ),
-                  )
-                else
-                  Icon(destination.icon, color: foreground, size: 22),
+                Icon(destination.icon, color: foreground, size: 22),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     destination.label,
                     style: TextStyle(
                       color: foreground,
-                      fontWeight: selected || destination.isPrimary
-                          ? FontWeight.w800
-                          : FontWeight.w600,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     ),
                   ),
                 ),
-                if (destination.isPrimary)
-                  const Icon(
-                    Icons.star_rounded,
-                    color: AppColors.accent,
-                    size: 17,
-                  ),
               ],
             ),
           ),

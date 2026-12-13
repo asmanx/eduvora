@@ -9,8 +9,13 @@ import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../features/auth/data/models/user_role.dart';
 import '../../../../features/auth/presentation/auth_scope.dart';
+import '../../../../features/assessment/presentation/screens/teacher_assessment_list_screen.dart';
+import '../../../../features/assessment/presentation/screens/student_assessment_list_screen.dart';
 import '../../data/models/class_room.dart';
 import '../../data/models/class_material.dart';
+import '../../data/models/class_announcement.dart';
+import '../../../../shared/widgets/app_text_field.dart';
+import '../../../../shared/widgets/primary_button.dart';
 import '../classes_scope.dart';
 import '../widgets/class_page.dart';
 import '../widgets/join_code_card.dart';
@@ -58,6 +63,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
   Widget build(BuildContext context) {
     return ClassPage(
       title: 'Detail Kelas',
+      scrollable: false,
       child: FutureBuilder<ClassDetail>(
         future: _future,
         builder: (context, snapshot) {
@@ -88,6 +94,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
             detail: snapshot.data!,
             isTeacher: isTeacher,
             materialsFuture: _materialsFuture,
+            studentUsername: AuthScope.of(context).session?.username ?? '',
             onRetryMaterials: _retryMaterials,
           );
         },
@@ -122,78 +129,94 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-class _Content extends StatelessWidget {
+class _Content extends StatefulWidget {
   const _Content({
     required this.classId,
     required this.detail,
     required this.materialsFuture,
     required this.onRetryMaterials,
     required this.isTeacher,
+    required this.studentUsername,
   });
 
   final String classId;
   final ClassDetail detail;
+  final String studentUsername;
   final Future<List<ClassMaterial>> materialsFuture;
   final VoidCallback onRetryMaterials;
   final bool isTeacher;
 
   @override
-  Widget build(BuildContext context) {
-    final room = detail.classRoom;
-    final description = room.description;
-    final code = room.joinCode;
-    final students = detail.students;
+  State<_Content> createState() => _ContentState();
+}
+
+class _ContentState extends State<_Content> {
+  int _selectedTab = 0;
+  int _assessmentRevision = 0;
+  final GlobalKey<_AnnouncementsSectionState> _announcementsKey =
+      GlobalKey<_AnnouncementsSectionState>();
+
+  Widget _buildTab({
+    required int index,
+    required IconData icon,
+    required String label,
+  }) {
+    final selected = _selectedTab == index;
+
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => setState(() => _selectedTab = index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 11),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 19,
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: body(
+                    11.5,
+                    weight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnnouncementContent() {
+    final students = widget.detail.students;
+    final code = widget.detail.classRoom.joinCode;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. KETERANGAN KELAS
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(room.name, style: heading(24)),
-              if (description != null && description.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  description,
-                  style: body(14.5, color: AppColors.textSecondary),
-                ),
-              ],
-              const SizedBox(height: 14),
-              Text(
-                'Guru: ${room.teacherName}',
-                style: body(14, weight: FontWeight.w800),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${room.memberCount} siswa',
-                style: body(14, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+        _AnnouncementsSection(
+          key: _announcementsKey,
+          classId: widget.classId,
+          isTeacher: widget.isTeacher,
         ),
-
-        // 2. PENGUMUMAN
-        const SizedBox(height: 24),
-        const _AnnouncementsSection(),
-
-        // 3. MATERI
-        const SizedBox(height: 24),
-        _MaterialsSection(
-          isTeacher: isTeacher,
-          classId: classId,
-          future: materialsFuture,
-          onRetry: onRetryMaterials,
-        ),
-
-        // 4. ASSESSMENT
-        const SizedBox(height: 24),
-        _AssessmentEntryCard(classId: classId, isTeacher: isTeacher),
-
-        // 5. DAFTAR SISWA
         if (students != null) ...[
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           Text('Daftar Siswa (${students.length})', style: heading(18)),
           const SizedBox(height: 10),
           if (students.isEmpty)
@@ -211,8 +234,6 @@ class _Content extends StatelessWidget {
               ),
             ),
         ],
-
-        // 6. KODE GABUNG
         if (code != null) ...[
           const SizedBox(height: 24),
           JoinCodeCard(code: code),
@@ -220,10 +241,292 @@ class _Content extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildSelectedContent() {
+    switch (_selectedTab) {
+      case 0:
+        return _buildAnnouncementContent();
+      case 1:
+        return _MaterialsSection(
+          isTeacher: widget.isTeacher,
+          classId: widget.classId,
+          future: widget.materialsFuture,
+          onRetry: widget.onRetryMaterials,
+        );
+      default:
+        if (widget.isTeacher) {
+          return TeacherAssessmentListScreen(
+            key: ValueKey(_assessmentRevision),
+            classId: widget.classId,
+            embedded: true,
+          );
+        }
+
+        return StudentAssessmentListScreen(
+          key: ValueKey(_assessmentRevision),
+          classId: widget.classId,
+          studentUsername: widget.studentUsername,
+          embedded: true,
+        );
+    }
+  }
+
+  Future<void> _handleAdd() async {
+    switch (_selectedTab) {
+      case 0:
+        _announcementsKey.currentState?._addAnnouncement();
+        break;
+      case 1:
+        final created = await context.push<bool>(
+          RouteNames.classMaterialCreate(widget.classId),
+        );
+
+        if (created == true) {
+          widget.onRetryMaterials();
+        }
+        break;
+      default:
+        await context.push<void>(
+          RouteNames.classAssessmentCreate(widget.classId),
+        );
+
+        if (mounted) {
+          setState(() {
+            _assessmentRevision++;
+          });
+        }
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    _buildTab(
+                      index: 0,
+                      icon: Icons.campaign_outlined,
+                      label: 'Pengumuman',
+                    ),
+                    _buildTab(
+                      index: 1,
+                      icon: Icons.menu_book_outlined,
+                      label: 'Materi',
+                    ),
+                    _buildTab(
+                      index: 2,
+                      icon: Icons.quiz_outlined,
+                      label: 'Assessment',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: _buildSelectedContent(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (widget.isTeacher)
+          Positioned(
+            right: 20,
+            bottom: 16,
+            child: FloatingActionButton.extended(
+              onPressed: _handleAdd,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 3,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(switch (_selectedTab) {
+                0 => 'Pengumuman',
+                1 => 'Materi',
+                _ => 'Kuis/Assessment',
+              }, style: body(13, color: Colors.white, weight: FontWeight.w700)),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
-class _AnnouncementsSection extends StatelessWidget {
-  const _AnnouncementsSection();
+class _AnnouncementsSection extends StatefulWidget {
+  const _AnnouncementsSection({
+    super.key,
+    required this.classId,
+    required this.isTeacher,
+  });
+
+  final String classId;
+  final bool isTeacher;
+
+  @override
+  State<_AnnouncementsSection> createState() => _AnnouncementsSectionState();
+}
+
+class _AnnouncementsSectionState extends State<_AnnouncementsSection> {
+  late Future<List<ClassAnnouncement>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<List<ClassAnnouncement>> _load() {
+    return ClassesScope.read(context).listAnnouncements(widget.classId);
+  }
+
+  void _refresh() {
+    setState(() {
+      _future = _load();
+    });
+  }
+
+  Future<void> _addAnnouncement() async {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (_) => _CreateAnnouncementDialog(
+        onSubmit: (title, body) {
+          return ClassesScope.read(context).createAnnouncement(
+            classId: widget.classId,
+            title: title,
+            body: body,
+          );
+        },
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (created == true) {
+      _refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pengumuman berhasil diterbitkan.')),
+      );
+    }
+  }
+
+  Future<void> _editAnnouncement(ClassAnnouncement announcement) async {
+    final updated = await showDialog<bool>(
+      context: context,
+      builder: (_) => _CreateAnnouncementDialog(
+        announcement: announcement,
+        onSubmit: (title, body) {
+          return ClassesScope.read(context).updateAnnouncement(
+            classId: widget.classId,
+            announcementId: announcement.id,
+            title: title,
+            body: body,
+          );
+        },
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (updated == true) {
+      _refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pengumuman berhasil diperbarui.')),
+      );
+    }
+  }
+
+  Future<void> _deleteAnnouncement(ClassAnnouncement announcement) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus pengumuman?'),
+        content: Text(
+          'Pengumuman "${announcement.title}" akan dihapus dan tidak '
+          'dapat dilihat lagi oleh siswa.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ClassesScope.read(context).deleteAnnouncement(
+        classId: widget.classId,
+        announcementId: announcement.id,
+      );
+
+      if (!mounted) return;
+      _refresh();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pengumuman berhasil dihapus.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is ApiException ? error.message : 'Pengumuman gagal dihapus.',
+          ),
+        ),
+      );
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    final local = date.toLocal();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+
+    final day = local.day.toString().padLeft(2, '0');
+    final month = months[local.month - 1];
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+
+    return '$day $month ${local.year} • $hour:$minute';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -231,115 +534,357 @@ class _AnnouncementsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Pengumuman', style: heading(18)),
-        const SizedBox(height: 10),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(13),
+        const SizedBox(height: 12),
+        FutureBuilder<List<ClassAnnouncement>>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const AppCard(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                ),
+              );
+            }
+
+            if (snapshot.hasError) {
+              final error = snapshot.error;
+              return AppCard(
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.error,
+                      size: 34,
                     ),
-                    child: const Icon(
+                    const SizedBox(height: 8),
+                    Text(
+                      error is ApiException
+                          ? error.message
+                          : 'Pengumuman gagal dimuat.',
+                      textAlign: TextAlign.center,
+                      style: body(13, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: _refresh,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('Coba lagi'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            final announcements = snapshot.data ?? [];
+
+            if (announcements.isEmpty) {
+              return AppCard(
+                child: Column(
+                  children: [
+                    Icon(
                       Icons.campaign_outlined,
-                      color: AppColors.accent,
-                      size: 23,
+                      size: 38,
+                      color: AppColors.primary.withValues(alpha: 0.7),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Informasi Pembelajaran',
-                          style: body(14, weight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Contoh pengumuman',
-                          style: body(12, color: AppColors.textSecondary),
-                        ),
-                      ],
+                    const SizedBox(height: 10),
+                    Text(
+                      'Belum ada pengumuman',
+                      style: body(14, weight: FontWeight.w800),
                     ),
-                  ),
-                  Icon(
-                    Icons.notifications_active_outlined,
-                    color: AppColors.primary,
-                    size: 20,
+                    const SizedBox(height: 5),
+                    Text(
+                      widget.isTeacher
+                          ? 'Bagikan informasi penting kepada siswa melalui '
+                                'pengumuman kelas.'
+                          : 'Guru belum membagikan pengumuman di kelas ini.',
+                      textAlign: TextAlign.center,
+                      style: body(12, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Column(
+              children: [
+                for (var i = 0; i < announcements.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _AnnouncementCard(
+                    announcement: announcements[i],
+                    dateLabel: _formatDate(announcements[i].createdAt),
+                    onEdit: announcements[i].isMine
+                        ? () => _editAnnouncement(announcements[i])
+                        : null,
+                    onDelete: announcements[i].isMine
+                        ? () => _deleteAnnouncement(announcements[i])
+                        : null,
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Selamat datang di kelas! Jangan lupa memeriksa materi '
-                'dan informasi pembelajaran yang dibagikan oleh guru.',
-                style: body(13.5, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ],
     );
   }
 }
 
-class _AssessmentEntryCard extends StatelessWidget {
-  const _AssessmentEntryCard({required this.classId, required this.isTeacher});
+class _AnnouncementCard extends StatelessWidget {
+  const _AnnouncementCard({
+    required this.announcement,
+    required this.dateLabel,
+    this.onEdit,
+    this.onDelete,
+  });
 
-  final String classId;
-  final bool isTeacher;
+  final ClassAnnouncement announcement;
+  final String dateLabel;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => context.push(RouteNames.classAssessmentList(classId)),
-        child: Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.campaign_outlined,
+                  color: AppColors.accent,
+                  size: 23,
+                ),
               ),
-              child: const Icon(
-                Icons.quiz_outlined,
-                color: AppColors.primary,
-                size: 23,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      announcement.title,
+                      style: body(14, weight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      announcement.authorName,
+                      style: body(12, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      dateLabel,
+                      style: body(11, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Assessment', style: heading(16)),
-                  const SizedBox(height: 4),
-                  Text(
-                    isTeacher
-                        ? 'Kelola kuis, soal, dan hasil pengerjaan siswa.'
-                        : 'Lihat dan kerjakan Assessment yang diberikan oleh guru.',
-                    style: body(12, color: AppColors.textSecondary),
+              if (onEdit != null)
+                IconButton(
+                  tooltip: 'Edit pengumuman',
+                  onPressed: onEdit,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.primary,
                   ),
+                ),
+              if (onDelete != null)
+                IconButton(
+                  tooltip: 'Hapus pengumuman',
+                  onPressed: onDelete,
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 12),
+          SelectableText(
+            announcement.body,
+            style: body(13.5, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreateAnnouncementDialog extends StatefulWidget {
+  const _CreateAnnouncementDialog({required this.onSubmit, this.announcement});
+
+  final Future<ClassAnnouncement> Function(String title, String body) onSubmit;
+  final ClassAnnouncement? announcement;
+
+  bool get isEditing => announcement != null;
+
+  @override
+  State<_CreateAnnouncementDialog> createState() =>
+      _CreateAnnouncementDialogState();
+}
+
+class _CreateAnnouncementDialogState extends State<_CreateAnnouncementDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _bodyController = TextEditingController();
+
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    final announcement = widget.announcement;
+    if (announcement != null) {
+      _titleController.text = announcement.title;
+      _bodyController.text = announcement.body;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.onSubmit(
+        _titleController.text.trim(),
+        _bodyController.text.trim(),
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = error is ApiException
+            ? error.message
+            : 'Pengumuman gagal disimpan. Coba lagi.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.isEditing ? 'Edit Pengumuman' : 'Tambah Pengumuman'),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  controller: _titleController,
+                  label: 'Judul pengumuman',
+                  hint: 'Contoh: Informasi jadwal pembelajaran',
+                  icon: Icons.title_rounded,
+                  textInputAction: TextInputAction.next,
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.length < 2) {
+                      return 'Judul minimal 2 karakter.';
+                    }
+                    if (text.length > 100) {
+                      return 'Judul maksimal 100 karakter.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Isi pengumuman',
+                  style: body(13, weight: FontWeight.w700),
+                ),
+                const SizedBox(height: 7),
+                TextFormField(
+                  controller: _bodyController,
+                  minLines: 4,
+                  maxLines: 7,
+                  maxLength: 5000,
+                  enabled: !_isLoading,
+                  style: body(14),
+                  decoration: InputDecoration(
+                    hintText: 'Tuliskan informasi untuk siswa...',
+                    hintStyle: body(13, color: AppColors.textSecondary),
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.6,
+                      ),
+                    ),
+                  ),
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.isEmpty) {
+                      return 'Isi pengumuman wajib diisi.';
+                    }
+                    if (text.length > 5000) {
+                      return 'Isi maksimal 5000 karakter.';
+                    }
+                    return null;
+                  },
+                ),
+                if (_errorMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_errorMessage!, style: body(12, color: AppColors.error)),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
-            ),
-          ],
+          ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.pop(context, false),
+          child: const Text('Batal'),
+        ),
+        SizedBox(
+          width: 145,
+          child: PrimaryButton(
+            label: widget.isEditing ? 'Simpan Perubahan' : 'Terbitkan',
+            isLoading: _isLoading,
+            onPressed: _isLoading ? null : _submit,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -408,20 +953,6 @@ class _MaterialsSection extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text('Materi Pembelajaran', style: heading(18))),
-            if (isTeacher)
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final created = await context.push<bool>(
-                    RouteNames.classMaterialCreate(classId),
-                  );
-
-                  if (created == true) {
-                    onRetry();
-                  }
-                },
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Tambah Materi'),
-              ),
           ],
         ),
         const SizedBox(height: 10),

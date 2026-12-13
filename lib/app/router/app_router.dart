@@ -19,6 +19,7 @@ import '../../features/classes/presentation/screens/create_class_screen.dart';
 import '../../features/classes/presentation/screens/create_material_screen.dart';
 import '../../features/classes/presentation/screens/join_class_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/home/presentation/teacher/teacher_statistics_screen.dart';
 import '../../features/planner/presentation/screens/personal_planner_screen.dart';
 import '../../features/planner/presentation/screens/personal_activities_screen.dart';
 import '../../features/planner/presentation/screens/sticky_note_screen.dart';
@@ -85,6 +86,12 @@ GoRouter createAppRouter(
         routes: [
           GoRoute(path: RouteNames.home, builder: (_, _) => const HomeScreen()),
           GoRoute(
+            path: RouteNames.teacherStatistics,
+            redirect: (_, _) =>
+                auth.session?.role == UserRole.teacher ? null : RouteNames.home,
+            builder: (_, _) => const TeacherStatisticsScreen(),
+          ),
+          GoRoute(
             path: RouteNames.legacyJourney,
             redirect: (_, _) => RouteNames.personalActivities,
           ),
@@ -140,7 +147,13 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: RouteNames.messages,
-            builder: (_, _) => EduvoraConnectScreen(session: auth.session!),
+            builder: (_, _) {
+              if (auth.session?.role == UserRole.student) {
+                return const CollaborationScreen(embedded: true);
+              }
+
+              return EduvoraConnectScreen(session: auth.session!);
+            },
           ),
           GoRoute(
             path: RouteNames.classes,

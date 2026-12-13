@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/auth_session.dart';
+import '../models/user_role.dart';
 
 /// Satu-satunya pintu komunikasi fitur auth dengan backend.
 class AuthRepository {
@@ -16,6 +17,7 @@ class AuthRepository {
     required String displayName,
     required String username,
     required String password,
+    required UserRole role,
   }) async {
     final json = await _api.post(
       '/api/auth/register',
@@ -23,6 +25,7 @@ class AuthRepository {
         'displayName': displayName,
         'username': username,
         'password': password,
+        'role': role.apiValue,
       },
     );
     return _parse(() => AuthSession.fromJson(json));

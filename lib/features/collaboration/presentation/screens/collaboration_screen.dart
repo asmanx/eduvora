@@ -300,6 +300,7 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 22),
                 const SizedBox(height: 16),
                 if (groups.isEmpty)
                   const _EmptyGroups()

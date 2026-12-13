@@ -19,10 +19,12 @@ class StudentAssessmentListScreen extends StatefulWidget {
     super.key,
     required this.classId,
     required this.studentUsername,
+    this.embedded = false,
   });
 
   final String classId;
   final String studentUsername;
+  final bool embedded;
 
   @override
   State<StudentAssessmentListScreen> createState() =>
@@ -105,39 +107,39 @@ class _StudentAssessmentListScreenState
 
   @override
   Widget build(BuildContext context) {
-    return ClassPage(
-      title: 'Assessment',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 20),
-          _buildSummary(),
-          const SizedBox(height: 24),
-          Text('Daftar Assessment', style: heading(18)),
-          const SizedBox(height: 12),
-          _buildFilters(),
-          const SizedBox(height: 16),
-          if (_assessments.isEmpty)
-            _buildEmptyState()
-          else
-            ..._assessments.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: _AssessmentCard(
-                  item: item,
-                  classId: widget.classId,
-                  status: _statusFor(item),
-                  studentUsername: widget.studentUsername,
-                  onRefresh: () => setState(() {}),
-                ),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!widget.embedded) ...[_buildHeader(), const SizedBox(height: 20)],
+        _buildSummary(),
+        const SizedBox(height: 24),
+        Text('Daftar Assessment', style: heading(18)),
+        const SizedBox(height: 12),
+        _buildFilters(),
+        const SizedBox(height: 16),
+        if (_assessments.isEmpty)
+          _buildEmptyState()
+        else
+          ..._assessments.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _AssessmentCard(
+                item: item,
+                classId: widget.classId,
+                status: _statusFor(item),
+                studentUsername: widget.studentUsername,
+                onRefresh: () => setState(() {}),
               ),
             ),
-          const SizedBox(height: 8),
-          _buildDemoInformation(),
-        ],
-      ),
+          ),
+        const SizedBox(height: 8),
+        _buildDemoInformation(),
+      ],
     );
+
+    if (widget.embedded) return content;
+
+    return ClassPage(title: 'Assessment', child: content);
   }
 
   Widget _buildHeader() {

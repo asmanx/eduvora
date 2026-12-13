@@ -90,11 +90,13 @@ class AuthController extends ChangeNotifier {
     required String displayName,
     required String username,
     required String password,
+    required UserRole role,
   }) async {
     final session = await _repository.register(
       displayName: displayName,
       username: username,
       password: password,
+      role: role,
     );
     await _start(session);
   }

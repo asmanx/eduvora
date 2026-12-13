@@ -6,6 +6,7 @@ class RouteNames {
   static const login = '/login';
   static const register = '/register';
   static const home = '/home';
+  static const teacherStatistics = '/teacher/statistics';
 
   static const personalActivities = '/personal-activities';
   static const stickyNotes = '/sticky-notes';

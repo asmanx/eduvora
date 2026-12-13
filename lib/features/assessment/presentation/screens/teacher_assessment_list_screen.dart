@@ -14,9 +14,14 @@ enum _AssessmentFilter { all, published, draft, closed }
 enum _AssessmentTypeFilter { all, quiz, assignment }
 
 class TeacherAssessmentListScreen extends StatefulWidget {
-  const TeacherAssessmentListScreen({super.key, required this.classId});
+  const TeacherAssessmentListScreen({
+    super.key,
+    required this.classId,
+    this.embedded = false,
+  });
 
   final String classId;
+  final bool embedded;
 
   @override
   State<TeacherAssessmentListScreen> createState() =>
@@ -71,48 +76,48 @@ class _TeacherAssessmentListScreenState
 
   @override
   Widget build(BuildContext context) {
-    return ClassPage(
-      title: 'Assessment',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildStatistics(),
-          const SizedBox(height: 20),
-          _buildSearch(),
-          const SizedBox(height: 16),
-          Text(
-            'Status',
-            style: body(
-              11,
-              color: AppColors.textSecondary,
-              weight: FontWeight.w800,
-            ),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!widget.embedded) ...[_buildHeader(), const SizedBox(height: 16)],
+        _buildStatistics(),
+        const SizedBox(height: 20),
+        _buildSearch(),
+        const SizedBox(height: 16),
+        Text(
+          'Status',
+          style: body(
+            11,
+            color: AppColors.textSecondary,
+            weight: FontWeight.w800,
           ),
-          const SizedBox(height: 5),
-          _buildFilters(),
-          const SizedBox(height: 14),
-          Text(
-            'Jenis Assessment',
-            style: body(
-              11,
-              color: AppColors.textSecondary,
-              weight: FontWeight.w800,
-            ),
+        ),
+        const SizedBox(height: 5),
+        _buildFilters(),
+        const SizedBox(height: 14),
+        Text(
+          'Jenis Assessment',
+          style: body(
+            11,
+            color: AppColors.textSecondary,
+            weight: FontWeight.w800,
           ),
-          const SizedBox(height: 5),
-          _buildTypeFilters(),
-          const SizedBox(height: 20),
-          _buildListHeader(),
-          const SizedBox(height: 12),
-          if (_filteredItems.isEmpty)
-            _buildEmptyState()
-          else
-            ..._filteredItems.map(_buildAssessmentCard),
-        ],
-      ),
+        ),
+        const SizedBox(height: 5),
+        _buildTypeFilters(),
+        const SizedBox(height: 20),
+        _buildListHeader(),
+        const SizedBox(height: 12),
+        if (_filteredItems.isEmpty)
+          _buildEmptyState()
+        else
+          ..._filteredItems.map(_buildAssessmentCard),
+      ],
     );
+
+    if (widget.embedded) return content;
+
+    return ClassPage(title: 'Assessment', child: content);
   }
 
   Widget _buildHeader() {
@@ -360,7 +365,7 @@ class _TeacherAssessmentListScreenState
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            ' item',
+            '${_filteredItems.length} item',
             style: body(11, color: AppColors.primary, weight: FontWeight.w800),
           ),
         ),

@@ -21,14 +21,152 @@ class TeacherDashboard extends StatelessWidget {
       topContent: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _TeacherQuickActions(),
+          SizedBox(height: 26),
           _PreviewNotice(),
-          SizedBox(height: 28),
+          SizedBox(height: 26),
           _StatisticsSection(),
-          SizedBox(height: 32),
+          SizedBox(height: 30),
           _ClassesSection(),
         ],
       ),
       cards: const [],
+    );
+  }
+}
+
+class _TeacherQuickActions extends StatelessWidget {
+  const _TeacherQuickActions();
+
+  static const _actions = [
+    _ActionData(
+      title: 'Kelola Kelas',
+      icon: Icons.menu_book_rounded,
+      color: AppColors.primary,
+      route: RouteNames.classes,
+    ),
+    _ActionData(
+      title: 'Buat Kelas',
+      icon: Icons.add_circle_rounded,
+      color: Color(0xFFF4B740),
+      route: RouteNames.classCreate,
+    ),
+    _ActionData(
+      title: 'Statistik',
+      icon: Icons.analytics_rounded,
+      color: Color(0xFF4ECDC4),
+      route: RouteNames.teacherStatistics,
+    ),
+    _ActionData(
+      title: 'Jadwal',
+      icon: Icons.calendar_month_rounded,
+      color: Color(0xFFE57373),
+      route: RouteNames.schedule,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tileHeight = constraints.maxWidth < 340
+              ? 100.0
+              : constraints.maxWidth < 600
+              ? 104.0
+              : constraints.maxWidth < 900
+              ? 110.0
+              : 116.0;
+
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _actions.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 10,
+              mainAxisExtent: tileHeight,
+            ),
+            itemBuilder: (context, index) {
+              final action = _actions[index];
+
+              return _QuickActionButton(
+                action: action,
+                onTap: () => context.push(action.route),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ActionData {
+  const _ActionData({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.route,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final String route;
+}
+
+class _QuickActionButton extends StatelessWidget {
+  const _QuickActionButton({required this.action, required this.onTap});
+
+  final _ActionData action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: action.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(action.icon, color: action.color, size: 24),
+              ),
+              const SizedBox(height: 9),
+              Text(
+                action.title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -146,19 +284,19 @@ class _StatisticCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              color: data.color.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(16),
+              color: data.color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(17),
             ),
-            child: Icon(data.icon, color: data.color, size: 25),
+            child: Icon(data.icon, color: data.color, size: 27),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 15),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,10 +310,7 @@ class _StatisticCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  data.value,
-                  style: heading(27, color: AppColors.textPrimary),
-                ),
+                Text(data.value, style: heading(28, color: data.color)),
                 const SizedBox(height: 2),
                 Text(
                   data.description,
@@ -313,8 +448,8 @@ class _ClassPreviewCard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: data.color.withValues(alpha: 0.09),
-                      borderRadius: BorderRadius.circular(14),
+                      color: data.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: Icon(data.icon, color: data.color, size: 24),
                   ),
@@ -325,14 +460,14 @@ class _ClassPreviewCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.07),
+                      color: data.color.withValues(alpha: 0.09),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       'DATA DEMO',
                       style: body(
                         9,
-                        color: AppColors.primary,
+                        color: data.color,
                         weight: FontWeight.w800,
                       ).copyWith(letterSpacing: 0.5),
                     ),
@@ -364,10 +499,10 @@ class _ClassPreviewCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.people_outline_rounded,
                     size: 17,
-                    color: AppColors.textSecondary,
+                    color: data.color,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -375,21 +510,17 @@ class _ClassPreviewCard extends StatelessWidget {
                     style: body(11, color: AppColors.textSecondary),
                   ),
                   const SizedBox(width: 18),
-                  const Icon(
-                    Icons.menu_book_outlined,
-                    size: 17,
-                    color: AppColors.textSecondary,
-                  ),
+                  Icon(Icons.menu_book_outlined, size: 17, color: data.color),
                   const SizedBox(width: 6),
                   Text(
                     '${data.materials} materi',
                     style: body(11, color: AppColors.textSecondary),
                   ),
                   const Spacer(),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: data.color,
                   ),
                 ],
               ),

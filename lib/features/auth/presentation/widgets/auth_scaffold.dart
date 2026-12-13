@@ -18,6 +18,7 @@ class AuthScaffold extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.centerForm = false,
+    this.showNarrowHeaderText = true,
   });
 
   final String title;
@@ -27,6 +28,7 @@ class AuthScaffold extends StatelessWidget {
   /// true: kartu form diletakkan di tengah sisa ruang (tanpa menumpuk di
   /// header). Cocok untuk form pendek seperti login.
   final bool centerForm;
+  final bool showNarrowHeaderText;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,7 @@ class AuthScaffold extends StatelessWidget {
             title: title,
             subtitle: subtitle,
             centerForm: centerForm,
+            showHeaderText: showNarrowHeaderText,
             child: child,
           );
         },
@@ -58,12 +61,14 @@ class _NarrowLayout extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.centerForm,
+    required this.showHeaderText,
     required this.child,
   });
 
   final String title;
   final String subtitle;
   final bool centerForm;
+  final bool showHeaderText;
   final Widget child;
 
   @override
@@ -107,7 +112,7 @@ class _NarrowLayout extends StatelessWidget {
                     24,
                     media.padding.top + 24,
                     24,
-                    centerForm ? 36 : 64,
+                    showHeaderText ? 36 : 64,
                   ),
                   child: Center(
                     child: ConstrainedBox(
@@ -116,16 +121,24 @@ class _NarrowLayout extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const LogoPill(),
-                          const SizedBox(height: 24),
-                          Text(title, style: heading(28, color: Colors.white)),
-                          const SizedBox(height: 8),
-                          Text(
-                            subtitle,
-                            style: body(
-                              15,
-                              color: Colors.white.withValues(alpha: 0.9),
+                          if (showHeaderText) ...[
+                            const SizedBox(height: 24),
+                            Text(
+                              title,
+                              style: heading(28, color: Colors.white),
                             ),
-                          ),
+                            const SizedBox(height: 8),
+                            Text(
+                              subtitle,
+                              style: body(
+                                15,
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ] else ...[
+                            const SizedBox(height: 24),
+                            const SizedBox(height: 76),
+                          ],
                         ],
                       ),
                     ),
@@ -135,32 +148,42 @@ class _NarrowLayout extends StatelessWidget {
             ),
           ),
         ),
-        // centerForm: kartu di tengah sisa ruang, ada jarak dari header.
-        // Selain itu: kartu menumpuk di header (naik 36 px) dan bisa di-scroll.
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
+        if (centerForm)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  40,
+                  20,
+                  24 + media.padding.bottom,
+                ),
+                child: card,
+              ),
+            ),
+          )
+        else
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
-                centerForm ? 40 : 0,
+                24,
                 20,
                 24 + media.padding.bottom,
               ),
-              child: centerForm
-                  ? card
-                  : Transform.translate(
-                      offset: const Offset(0, -36),
-                      child: card,
-                    ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: card,
+                ),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
 }
-// ---------------------------------------------------------------------------
 // Layout web (lebar)
 // ---------------------------------------------------------------------------
 

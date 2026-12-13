@@ -26,7 +26,7 @@ void main() {
           expect(body['displayName'], 'Siswa Pengujian');
           expect(body['username'], 'student_test');
           expect(body['password'], 'Password123!');
-          expect(body.containsKey('role'), isFalse);
+          expect(body['role'], 'siswa');
 
           return http.Response(
             jsonEncode({
@@ -50,6 +50,7 @@ void main() {
           displayName: 'Siswa Pengujian',
           username: 'student_test',
           password: 'Password123!',
+          role: UserRole.student,
         );
 
         expect(controller.status, AuthStatus.authenticated);

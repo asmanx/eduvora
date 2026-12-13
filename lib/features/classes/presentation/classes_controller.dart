@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/api_exception.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../data/models/class_announcement.dart';
 import '../data/models/class_room.dart';
 import '../data/models/class_material.dart';
+import '../data/models/class_progress.dart';
 import '../data/repositories/class_repository.dart';
 
 enum LoadStatus { idle, loading, loaded, error }
@@ -145,6 +147,60 @@ class ClassesController extends ChangeNotifier {
         materialId,
         files: files,
       ),
+    );
+  }
+
+  /// Mengambil statistik progres siswa pada kelas tertentu.
+  Future<ClassProgress> getClassProgress(String classId) {
+    return _guard((token) => _repository.getClassProgress(token, classId));
+  }
+
+  /// Mengambil pengumuman kelas.
+  Future<List<ClassAnnouncement>> listAnnouncements(String classId) {
+    return _guard((token) => _repository.listAnnouncements(token, classId));
+  }
+
+  /// Menerbitkan pengumuman kelas.
+  Future<ClassAnnouncement> createAnnouncement({
+    required String classId,
+    required String title,
+    required String body,
+  }) {
+    return _guard(
+      (token) => _repository.createAnnouncement(
+        token,
+        classId,
+        title: title,
+        body: body,
+      ),
+    );
+  }
+
+  /// Memperbarui pengumuman milik guru.
+  Future<ClassAnnouncement> updateAnnouncement({
+    required String classId,
+    required String announcementId,
+    required String title,
+    required String body,
+  }) {
+    return _guard(
+      (token) => _repository.updateAnnouncement(
+        token,
+        classId,
+        announcementId,
+        title: title,
+        body: body,
+      ),
+    );
+  }
+
+  /// Menghapus pengumuman milik guru.
+  Future<void> deleteAnnouncement({
+    required String classId,
+    required String announcementId,
+  }) {
+    return _guard(
+      (token) => _repository.deleteAnnouncement(token, classId, announcementId),
     );
   }
 

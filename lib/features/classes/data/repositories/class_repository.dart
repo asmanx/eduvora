@@ -2,8 +2,10 @@ import 'dart:typed_data';
 
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/network/api_client.dart';
+import '../models/class_announcement.dart';
 import '../models/class_room.dart';
 import '../models/class_material.dart';
+import '../models/class_progress.dart';
 
 /// Satu-satunya pintu komunikasi fitur kelas dengan backend.
 class ClassRepository {
@@ -170,6 +172,85 @@ class ClassRepository {
   ) {
     return _api.getBytes(
       '/api/classes/$classId/materials/$materialId/attachments/$attachmentId/download',
+      token: token,
+    );
+  }
+
+  /// Mengambil ringkasan progres seluruh siswa pada kelas yang diampu guru.
+  Future<ClassProgress> getClassProgress(String token, String classId) async {
+    final json = await _api.get('/api/classes/$classId/progress', token: token);
+
+    return _parse(() => ClassProgress.fromJson(json));
+  }
+
+  /// Mengambil daftar pengumuman pada kelas.
+  Future<List<ClassAnnouncement>> listAnnouncements(
+    String token,
+    String classId,
+  ) async {
+    final json = await _api.get(
+      '/api/classes/$classId/announcements',
+      token: token,
+    );
+
+    return _parse(
+      () => (json['announcements'] as List<dynamic>)
+          .map(
+            (item) => ClassAnnouncement.fromJson(item as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
+
+  /// Menerbitkan pengumuman baru pada kelas.
+  Future<ClassAnnouncement> createAnnouncement(
+    String token,
+    String classId, {
+    required String title,
+    required String body,
+  }) async {
+    final json = await _api.post(
+      '/api/classes/$classId/announcements',
+      token: token,
+      body: {'title': title, 'body': body},
+    );
+
+    return _parse(
+      () => ClassAnnouncement.fromJson(
+        json['announcement'] as Map<String, dynamic>,
+      ),
+    );
+  }
+
+  /// Memperbarui pengumuman milik guru yang sedang login.
+  Future<ClassAnnouncement> updateAnnouncement(
+    String token,
+    String classId,
+    String announcementId, {
+    required String title,
+    required String body,
+  }) async {
+    final json = await _api.patch(
+      '/api/classes/$classId/announcements/$announcementId',
+      token: token,
+      body: {'title': title, 'body': body},
+    );
+
+    return _parse(
+      () => ClassAnnouncement.fromJson(
+        json['announcement'] as Map<String, dynamic>,
+      ),
+    );
+  }
+
+  /// Menghapus pengumuman milik guru yang sedang login.
+  Future<void> deleteAnnouncement(
+    String token,
+    String classId,
+    String announcementId,
+  ) async {
+    await _api.delete(
+      '/api/classes/$classId/announcements/$announcementId',
       token: token,
     );
   }

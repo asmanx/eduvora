@@ -8,8 +8,10 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../auth_scope.dart';
+import '../../data/models/user_role.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_scaffold.dart';
+import '../widgets/role_selector.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -27,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _loading = false;
+  UserRole _selectedRole = UserRole.student;
 
   /// Error dari server per kolom (kunci: displayName, username, password).
   final Map<String, String> _serverErrors = {};
@@ -69,12 +72,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         displayName: _displayName.text.trim(),
         username: _username.text.trim(),
         password: _password.text,
+        role: _selectedRole,
       );
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: const Text('Selamat! Akun siswa berhasil dibuat.'),
+            content: Text(
+              'Selamat! Akun ${_selectedRole.label.toLowerCase()} berhasil dibuat.',
+            ),
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.success,
           ),
@@ -112,12 +118,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Buat akun Eduvora',
-      subtitle: 'Buat akun dan mulai perjalanan belajarmu di Eduvora.',
+      subtitle: 'Mulai Perjalanan Belajarmu',
+
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            RoleSelector(
+              value: _selectedRole,
+              enabled: !_loading,
+              onChanged: (role) {
+                setState(() => _selectedRole = role);
+              },
+            ),
+            const SizedBox(height: 18),
             AppTextField(
               controller: _displayName,
               label: 'Nama Pengguna',
