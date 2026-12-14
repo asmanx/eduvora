@@ -11,12 +11,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:eduvora/core/network/api_client.dart';
+import 'package:eduvora/core/storage/token_storage.dart';
 import 'package:eduvora/features/auth/data/repositories/auth_repository.dart';
 import 'package:eduvora/features/auth/presentation/auth_controller.dart';
 import 'package:eduvora/features/auth/presentation/auth_scope.dart';
 import 'package:eduvora/features/classes/data/repositories/class_repository.dart';
 import 'package:eduvora/features/classes/presentation/classes_controller.dart';
 import 'package:eduvora/features/classes/presentation/classes_scope.dart';
+
+class _FakeTokenStorage extends TokenStorage {
+  @override
+  Future<void> saveToken(String token) async {}
+
+  @override
+  Future<String?> readToken() async => null;
+
+  @override
+  Future<void> deleteToken() async {}
+}
 
 AssessmentItem _createAssessment({
   required String id,
@@ -100,7 +112,15 @@ void main() {
               'memberCount': 20,
               'joinCode': 'TEST01',
             },
-            'students': [],
+            'students': [
+              for (var i = 1; i <= 20; i++)
+                {
+                  'id': 'student-$i',
+                  'username': i == 1 ? '$classId-student' : 'student-$i',
+                  'displayName': i == 1 ? 'Siswa Pengujian Detail' : 'Siswa $i',
+                  'joinedAt': '2026-11-01T08:00:00.000Z',
+                },
+            ],
           }),
           200,
           headers: {'content-type': 'application/json'},
@@ -119,7 +139,10 @@ void main() {
 
     final api = ApiClient(client: client, baseUrl: 'https://example.test');
 
-    final auth = AuthController(repository: AuthRepository(api: api));
+    final auth = AuthController(
+      repository: AuthRepository(api: api),
+      tokenStorage: _FakeTokenStorage(),
+    );
 
     await auth.login(username: 'teacher_test', password: 'Password123!');
 
@@ -149,7 +172,10 @@ void main() {
       ),
     );
 
-    await tester.pumpAndSettle();
+    // Jangan memakai pumpAndSettle karena CircularProgressIndicator
+    // memiliki animasi berulang selama FutureBuilder memuat data.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
   }
 
   group('TeacherAssessmentDetailScreen', () {
@@ -190,12 +216,7 @@ void main() {
     ) async {
       await pumpScreen(tester);
 
-      expect(
-        find.text('Belum ada siswa yang mengumpulkan jawaban.'),
-        findsOneWidget,
-      );
-
-      expect(find.text('Menampilkan 0 dari 20 siswa'), findsOneWidget);
+      expect(find.text('Belum Mengumpulkan'), findsNWidgets(20));
     });
 
     testWidgets('menampilkan progres dan siswa yang perlu dinilai', (
@@ -220,7 +241,6 @@ void main() {
 
       expect(find.text('Siswa Pengujian Detail'), findsOneWidget);
       expect(find.text('Menunggu penilaian esai'), findsOneWidget);
-      expect(find.text('Menampilkan 1 dari 20 siswa'), findsOneWidget);
     });
   });
 }

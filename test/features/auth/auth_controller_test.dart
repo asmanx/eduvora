@@ -109,20 +109,33 @@ void main() {
       final client = MockClient((request) async {
         requestCount++;
 
-        expect(request.url.path, '/api/auth/login');
+        if (request.url.path == '/api/auth/login') {
+          return http.Response(
+            jsonEncode({
+              'token': 'teacher-token',
+              'user': {
+                'username': 'teacher_test',
+                'displayName': 'Guru Pengujian',
+                'role': 'guru',
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
 
-        return http.Response(
-          jsonEncode({
-            'token': 'teacher-token',
-            'user': {
-              'username': 'teacher_test',
-              'displayName': 'Guru Pengujian',
-              'role': 'guru',
-            },
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
+        if (request.url.path == '/api/auth/avatar') {
+          return http.Response(
+            jsonEncode({
+              'code': 'FORBIDDEN',
+              'message': 'Guru tidak diizinkan mengunggah avatar.',
+            }),
+            403,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+
+        fail('Unexpected request: ${request.url.path}');
       });
 
       final api = ApiClient(client: client, baseUrl: 'https://example.test');
@@ -152,7 +165,7 @@ void main() {
         ),
       );
 
-      expect(requestCount, 1);
+      expect(requestCount, 2);
 
       controller.dispose();
       client.close();

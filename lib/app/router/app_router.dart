@@ -24,6 +24,7 @@ import '../../features/planner/presentation/screens/personal_planner_screen.dart
 import '../../features/planner/presentation/screens/personal_activities_screen.dart';
 import '../../features/planner/presentation/screens/sticky_note_screen.dart';
 import '../../features/schedule/presentation/screens/class_schedule_screen.dart';
+import '../../features/schedule/data/repositories/schedule_repository.dart';
 import '../../features/collaboration/presentation/screens/collaboration_screen.dart';
 import '../../features/progress/presentation/screens/learning_progress_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -48,6 +49,7 @@ GoRouter createAppRouter(
   AuthController auth, {
   required MaterialNotesRepository notesRepository,
   required FlashcardRepository flashcardRepository,
+  required ScheduleRepository scheduleRepository,
 }) {
   return GoRouter(
     initialLocation: RouteNames.welcome,
@@ -113,7 +115,7 @@ GoRouter createAppRouter(
           ),
           GoRoute(
             path: RouteNames.schedule,
-            builder: (_, _) => const ClassScheduleScreen(),
+            builder: (_, _) => ClassScheduleScreen(repository: scheduleRepository),
           ),
           GoRoute(
             path: RouteNames.collaboration,

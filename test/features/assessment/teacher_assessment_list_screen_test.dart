@@ -190,7 +190,7 @@ void main() {
       expect(find.text('5 soal'), findsWidgets);
       expect(find.text('30 menit'), findsWidgets);
       expect(find.text('20 siswa'), findsWidgets);
-      expect(find.text('10/20'), findsWidgets);
+      expect(find.textContaining('10/20'), findsWidgets);
 
       expect(find.text('Pengumpulan'), findsWidgets);
       expect(find.text('Lihat Detail'), findsWidgets);

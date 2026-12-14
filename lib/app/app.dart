@@ -9,6 +9,7 @@ import '../features/auth/presentation/auth_scope.dart';
 import '../features/classes/data/repositories/class_repository.dart';
 import '../features/materials/data/repositories/material_notes_repository.dart';
 import '../features/materials/data/repositories/flashcard_repository.dart';
+import '../features/schedule/data/repositories/schedule_repository.dart';
 import '../features/classes/presentation/classes_controller.dart';
 import '../features/classes/presentation/classes_scope.dart';
 import 'router/app_router.dart';
@@ -25,6 +26,7 @@ class _EduvoraAppState extends State<EduvoraApp> {
   late final ClassesController _classes;
   late final MaterialNotesRepository _notesRepository;
   late final FlashcardRepository _flashcardRepository;
+  late final ScheduleRepository _scheduleRepository;
   late final GoRouter _router;
 
   @override
@@ -34,6 +36,7 @@ class _EduvoraAppState extends State<EduvoraApp> {
     _auth = AuthController(repository: AuthRepository(api: api));
     _notesRepository = MaterialNotesRepository(api: api);
     _flashcardRepository = FlashcardRepository(api: api);
+    _scheduleRepository = ScheduleRepository(api: api);
     _classes = ClassesController(
       repository: ClassRepository(api: api),
       auth: _auth,
@@ -42,6 +45,7 @@ class _EduvoraAppState extends State<EduvoraApp> {
       _auth,
       notesRepository: _notesRepository,
       flashcardRepository: _flashcardRepository,
+      scheduleRepository: _scheduleRepository,
     );
     _auth.restore();
   }

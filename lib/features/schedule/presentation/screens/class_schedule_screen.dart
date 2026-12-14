@@ -3,17 +3,23 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../data/models/class_schedule.dart';
-import '../../data/repositories/schedule_demo_repository.dart';
+import '../../data/repositories/schedule_repository.dart';
+import '../../../auth/data/models/user_role.dart';
+import '../../../auth/presentation/auth_scope.dart';
+import 'schedule_management_screen.dart';
 
 class ClassScheduleScreen extends StatefulWidget {
-  const ClassScheduleScreen({super.key});
+  const ClassScheduleScreen({super.key, required this.repository});
+
+  final ScheduleRepository repository;
 
   @override
   State<ClassScheduleScreen> createState() => _ClassScheduleScreenState();
 }
 
 class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
-  final ScheduleDemoRepository _repository = ScheduleDemoRepository();
+  bool _initialized = false;
+  late Future<List<ClassSchedule>> _schedulesFuture;
 
   late DateTime _selectedDate;
   late DateTime _weekStart;
@@ -27,6 +33,24 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
     _weekStart = _selectedDate.subtract(
       Duration(days: _selectedDate.weekday - 1),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_initialized) {
+      _initialized = true;
+      _loadSchedules();
+    }
+  }
+
+  void _loadSchedules() {
+    final token = AuthScope.read(context).session?.token;
+
+    _schedulesFuture = token == null
+        ? Future.error(StateError('Sesi login tidak tersedia.'))
+        : widget.repository.list(token);
   }
 
   List<DateTime> get _weekDays =>
@@ -97,6 +121,8 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTeacher = AuthScope.of(context).session?.role == UserRole.teacher;
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
@@ -106,9 +132,29 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
         scrolledUnderElevation: 0,
         foregroundColor: AppColors.textPrimary,
         title: Text('Jadwal Pelajaran', style: heading(20)),
+        actions: isTeacher
+            ? [
+                IconButton(
+                  tooltip: 'Kelola Jadwal',
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ScheduleManagementScreen(
+                          repository: widget.repository,
+                        ),
+                      ),
+                    );
+
+                    if (!mounted) return;
+                    setState(_loadSchedules);
+                  },
+                ),
+              ]
+            : null,
       ),
       body: FutureBuilder<List<ClassSchedule>>(
-        future: _repository.getSchedules(),
+        future: _schedulesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -116,14 +162,29 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
 
           if (snapshot.hasError) {
             return Center(
-              child: Text(
-                'Gagal memuat jadwal pelajaran.',
-                style: body(14, color: AppColors.error),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Gagal memuat jadwal pelajaran.',
+                    style: body(14, color: AppColors.error),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: () {
+                      setState(_loadSchedules);
+                    },
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Coba Lagi'),
+                  ),
+                ],
               ),
             );
           }
 
-          final schedules = snapshot.data ?? [];
+          final schedules = (snapshot.data ?? [])
+              .where((schedule) => schedule.isActive)
+              .toList();
           final daySchedules = _getDaySchedules(schedules);
 
           return SafeArea(
@@ -154,8 +215,6 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
                           ),
                         ),
                       ),
-                    const SizedBox(height: 12),
-                    _buildInformation(),
                   ],
                 ),
               ),
@@ -353,35 +412,6 @@ class _ClassScheduleScreenState extends State<ClassScheduleScreen> {
       ),
     );
   }
-
-  Widget _buildInformation() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            size: 19,
-            color: AppColors.primary,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Jadwal ini menggunakan data demonstrasi. '
-              'Informasi kelas akan disesuaikan dengan kelas '
-              'yang diikuti setelah integrasi backend.',
-              style: body(11, color: AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ScheduleCard extends StatelessWidget {
@@ -427,11 +457,16 @@ class _ScheduleCard extends StatelessWidget {
                   icon: Icons.person_outline_rounded,
                   text: schedule.teacherName,
                 ),
-                const SizedBox(height: 5),
-                _ScheduleDetail(
-                  icon: Icons.location_on_outlined,
-                  text: schedule.room,
-                ),
+                if (schedule.room != null &&
+                    schedule.room!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 5),
+
+                  _ScheduleDetail(
+                    icon: Icons.location_on_outlined,
+
+                    text: schedule.room!,
+                  ),
+                ],
               ],
             ),
           ),
