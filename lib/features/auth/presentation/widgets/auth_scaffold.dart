@@ -114,7 +114,8 @@ class _NarrowLayout extends StatelessWidget {
                     24,
                     showHeaderText ? 36 : 64,
                   ),
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: Column(

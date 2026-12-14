@@ -168,6 +168,7 @@ class _PersonalActivitiesScreenState extends State<PersonalActivitiesScreen> {
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
+        automaticallyImplyLeading: true,
         backgroundColor: AppColors.bg,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -194,36 +195,37 @@ class _PersonalActivitiesScreenState extends State<PersonalActivitiesScreen> {
                   total: _totalCount,
                 ),
                 const SizedBox(height: 24),
-                _SectionHeader(
-                  title: 'Personal Planner',
-                  trailing: '${personalActivities.length} aktivitas',
-                ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
                     for (final item in _filters)
-                      ChoiceChip(
-                        label: Text(item),
-                        selected: _filter == item,
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _filter = item),
-                        backgroundColor: Colors.white,
-                        selectedColor: AppColors.primary.withValues(
-                          alpha: 0.13,
-                        ),
-                        labelStyle: body(
-                          11.5,
-                          color: _filter == item
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                          weight: FontWeight.w700,
-                        ),
-                        side: BorderSide(
-                          color: _filter == item
-                              ? AppColors.primarySoft
-                              : AppColors.border,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: ChoiceChip(
+                            label: SizedBox(
+                              width: double.infinity,
+                              child: Text(item, textAlign: TextAlign.center),
+                            ),
+                            selected: _filter == item,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _filter = item),
+                            backgroundColor: Colors.white,
+                            selectedColor: AppColors.primary.withValues(
+                              alpha: 0.13,
+                            ),
+                            labelStyle: body(
+                              11.5,
+                              color: _filter == item
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                              weight: FontWeight.w700,
+                            ),
+                            side: BorderSide(
+                              color: _filter == item
+                                  ? AppColors.primarySoft
+                                  : AppColors.border,
+                            ),
+                          ),
                         ),
                       ),
                   ],

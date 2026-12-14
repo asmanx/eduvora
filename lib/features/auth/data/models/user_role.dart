@@ -1,8 +1,8 @@
-enum UserRole {
+﻿enum UserRole {
   student(
     apiValue: 'siswa',
     label: 'Siswa',
-    description: 'Belajar dan berlatih',
+    description: 'Kelola Studi',
   ),
   teacher(apiValue: 'guru', label: 'Guru', description: 'Kelola kelas');
 
@@ -25,3 +25,5 @@ enum UserRole {
     throw FormatException('Peran tidak dikenal: $value');
   }
 }
+
+

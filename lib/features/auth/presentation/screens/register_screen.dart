@@ -118,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Buat akun Eduvora',
-      subtitle: 'Mulai Perjalanan Belajarmu',
+      subtitle: 'Mulai Perjalanan Belajarmu.',
 
       child: Form(
         key: _formKey,
